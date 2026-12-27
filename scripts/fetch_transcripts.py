@@ -2,83 +2,63 @@
 """Download subtitles for every video in metadata/videos.csv and convert
 them to transcripts/<video_id>.json = {video_id, source, segments:[{start,end,text}]}.
 
+Uses youtube-transcript-api instead of yt-dlp's subtitle download, because
+YouTube now requires a PO token for yt-dlp's auto-caption downloads (HTTP 429
+on the googlevideo timedtext endpoint without one); youtube-transcript-api's
+endpoint is not affected by that requirement.
+
 Usage:
     python fetch_transcripts.py metadata/videos.csv --out-dir transcripts --langs vi,en [--limit N]
 """
 import argparse
 import csv
 import json
-import re
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
-TIME_RE = re.compile(r"(\d+):(\d\d):(\d\d)[.,](\d+)")
-
-
-def vtt_to_seconds(ts: str) -> float:
-    m = TIME_RE.search(ts)
-    if not m:
-        return 0.0
-    h, mi, s, ms = m.groups()
-    return int(h) * 3600 + int(mi) * 60 + int(s) + int(ms) / (10 ** len(ms))
-
-
-def parse_vtt(path: Path):
-    segments = []
-    text = path.read_text(encoding="utf-8", errors="replace")
-    blocks = re.split(r"\n\n+", text)
-    for block in blocks:
-        lines = [l for l in block.splitlines() if l.strip()]
-        if not lines:
-            continue
-        time_line = next((l for l in lines if "-->" in l), None)
-        if not time_line:
-            continue
-        start_s, end_s = [p.strip() for p in time_line.split("-->")]
-        start, end = vtt_to_seconds(start_s), vtt_to_seconds(end_s)
-        idx = lines.index(time_line)
-        content = " ".join(lines[idx + 1:]).strip()
-        content = re.sub(r"<[^>]+>", "", content)
-        if content:
-            segments.append({"start": round(start, 2), "end": round(end, 2), "text": content})
-    return segments
+from youtube_transcript_api import YouTubeTranscriptApi
 
 
 def fetch_one(video_id: str, langs: str, out_dir: Path):
-    url = f"https://www.youtube.com/watch?v={video_id}"
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp_path = Path(tmp)
-        cmd = [
-            "yt-dlp", "--skip-download",
-            "--write-subs", "--write-auto-subs",
-            "--sub-langs", langs, "--sub-format", "vtt",
-            "-o", str(tmp_path / "%(id)s.%(ext)s"),
-            url,
-        ]
-        result = subprocess.run(cmd, capture_output=True, text=True)
-        if result.returncode != 0:
-            print(f"[warn] {video_id}: yt-dlp failed: {result.stderr.strip()[-300:]}", file=sys.stderr)
-            return False
+    lang_list = [l.strip() for l in langs.split(",") if l.strip()]
+    api = YouTubeTranscriptApi()
+    try:
+        transcript_list = api.list(video_id)
+    except Exception as e:
+        print(f"[gap] {video_id}: no subtitles available ({type(e).__name__})", file=sys.stderr)
+        return False
 
-        vtt_files = sorted(tmp_path.glob(f"{video_id}*.vtt"))
-        if not vtt_files:
-            print(f"[gap] {video_id}: no subtitles available", file=sys.stderr)
-            return False
+    chosen, source = None, None
+    try:
+        chosen = transcript_list.find_manually_created_transcript(lang_list)
+        source = "manual"
+    except Exception:
+        try:
+            chosen = transcript_list.find_generated_transcript(lang_list)
+            source = "auto"
+        except Exception:
+            chosen = None
 
-        for lang in langs.split(","):
-            manual = next((f for f in vtt_files if f.name == f"{video_id}.{lang}.vtt"), None)
-            auto = next((f for f in vtt_files if f.name == f"{video_id}.{lang}.auto.vtt" or ".auto." in f.name and f".{lang}." in f.name), None)
-            chosen, source = (manual, "manual") if manual else (auto, "auto")
-            if chosen:
-                segments = parse_vtt(chosen)
-                out = {"video_id": video_id, "lang": lang, "source": source, "segments": segments}
-                (out_dir / f"{video_id}.json").write_text(
-                    json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8"
-                )
-                return True
-    return False
+    if chosen is None:
+        print(f"[gap] {video_id}: no subtitles available for langs {lang_list}", file=sys.stderr)
+        return False
+
+    try:
+        fetched = chosen.fetch()
+    except Exception as e:
+        print(f"[warn] {video_id}: fetch failed: {e}", file=sys.stderr)
+        return False
+
+    segments = [
+        {"start": round(s.start, 2), "end": round(s.start + s.duration, 2), "text": s.text.strip()}
+        for s in fetched
+        if s.text.strip()
+    ]
+    out = {"video_id": video_id, "lang": chosen.language_code, "source": source, "segments": segments}
+    (out_dir / f"{video_id}.json").write_text(
+        json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    return True
 
 
 def main():
