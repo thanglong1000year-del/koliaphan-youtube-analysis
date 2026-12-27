@@ -43,7 +43,10 @@ def build_api():
     return YouTubeTranscriptApi()
 
 
-def fetch_one(api: YouTubeTranscriptApi, video_id: str, langs: str, out_dir: Path):
+def fetch_one(api: YouTubeTranscriptApi, video_id: str, langs: str, out_dir: Path, force: bool):
+    if not force and (out_dir / f"{video_id}.json").exists():
+        return "skip"
+
     lang_list = [l.strip() for l in langs.split(",") if l.strip()]
     try:
         transcript_list = api.list(video_id)
@@ -51,7 +54,7 @@ def fetch_one(api: YouTubeTranscriptApi, video_id: str, langs: str, out_dir: Pat
         if IP_BLOCKED_MARKER in str(e).lower():
             raise
         print(f"[gap] {video_id}: no subtitles available ({type(e).__name__})", file=sys.stderr)
-        return False
+        return "gap"
 
     chosen, source = None, None
     try:
@@ -66,7 +69,7 @@ def fetch_one(api: YouTubeTranscriptApi, video_id: str, langs: str, out_dir: Pat
 
     if chosen is None:
         print(f"[gap] {video_id}: no subtitles available for langs {lang_list}", file=sys.stderr)
-        return False
+        return "gap"
 
     try:
         fetched = chosen.fetch()
@@ -74,7 +77,7 @@ def fetch_one(api: YouTubeTranscriptApi, video_id: str, langs: str, out_dir: Pat
         if IP_BLOCKED_MARKER in str(e).lower():
             raise
         print(f"[warn] {video_id}: fetch failed: {e}", file=sys.stderr)
-        return False
+        return "gap"
 
     segments = [
         {"start": round(s.start, 2), "end": round(s.start + s.duration, 2), "text": s.text.strip()}
@@ -85,7 +88,7 @@ def fetch_one(api: YouTubeTranscriptApi, video_id: str, langs: str, out_dir: Pat
     (out_dir / f"{video_id}.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    return True
+    return "ok"
 
 
 def main():
@@ -95,6 +98,7 @@ def main():
     ap.add_argument("--langs", default="vi,en")
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--sleep", type=float, default=2.0, help="giây nghỉ giữa các video, để tránh bị YouTube chặn IP")
+    ap.add_argument("--force", action="store_true", help="fetch lại cả những video đã có file transcript")
     args = ap.parse_args()
 
     out_dir = Path(args.out_dir)
@@ -108,19 +112,25 @@ def main():
     api = build_api()
 
     gaps = []
+    skipped = 0
+    done_count = 0
     for i, row in enumerate(rows, 1):
         video_id = row["video_id"]
         try:
-            ok = fetch_one(api, video_id, args.langs, out_dir)
+            status = fetch_one(api, video_id, args.langs, out_dir, args.force)
         except Exception as e:
             print(f"[abort] {video_id}: YouTube is blocking this IP for transcripts ({e}). "
                   f"Stopping early at {i-1}/{len(rows)} instead of burning through the rest as gaps.",
                   file=sys.stderr)
             break
-        if not ok:
+        if status == "gap":
             gaps.append(video_id)
-        print(f"[{i}/{len(rows)}] {video_id} -> {'ok' if ok else 'GAP'}", file=sys.stderr)
-        if args.sleep:
+        elif status == "skip":
+            skipped += 1
+        else:
+            done_count += 1
+        print(f"[{i}/{len(rows)}] {video_id} -> {status.upper()}", file=sys.stderr)
+        if args.sleep and status != "skip":
             time.sleep(args.sleep)
 
     if gaps:
@@ -134,7 +144,8 @@ def main():
             for vid in gaps:
                 w.writerow([vid, "transcript", "no manual/auto subtitles found"])
 
-    print(f"[done] {len(rows) - len(gaps)}/{len(rows)} transcripts saved, {len(gaps)} gap(s) logged", file=sys.stderr)
+    print(f"[done] {done_count} fetched, {skipped} already had a transcript (skipped), "
+          f"{len(gaps)} gap(s) logged", file=sys.stderr)
 
 
 if __name__ == "__main__":
