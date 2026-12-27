@@ -1,0 +1,30 @@
+{
+  "_comment": "Từ điển khái niệm rule-based dùng để đếm tần suất thuật ngữ theo từng video rồi cộng dồn toàn kênh, thay vì lưu lại nguyên văn nội dung lặp lại nhiều lần. Thêm alias/biến thể viết khi gặp trong transcript thực tế.",
+  "concepts": [
+    {
+      "id": "ema10",
+      "label": "EMA 10 tuần",
+      "aliases": ["EMA 10 tuan", "EMA10", "đường EMA 10 tuần", "ema 10w"]
+    },
+    {
+      "id": "rsi",
+      "label": "RSI",
+      "aliases": ["chỉ báo RSI", "relative strength index"]
+    },
+    {
+      "id": "trailing_stop",
+      "label": "Trailing stop",
+      "aliases": ["trailing stop loss", "dừng lỗ theo sau"]
+    },
+    {
+      "id": "macd",
+      "label": "MACD",
+      "aliases": []
+    },
+    {
+      "id": "cutloss",
+      "label": "Cắt lỗ",
+      "aliases": ["cut loss", "stop loss", "dừng lỗ"]
+    }
+  ]
+}
