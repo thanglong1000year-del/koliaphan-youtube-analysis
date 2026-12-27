@@ -14,9 +14,12 @@ import argparse
 import csv
 import json
 import sys
+import time
 from pathlib import Path
 
 from youtube_transcript_api import YouTubeTranscriptApi
+
+IP_BLOCKED_MARKER = "blocking requests from your ip"
 
 
 def fetch_one(video_id: str, langs: str, out_dir: Path):
@@ -25,6 +28,8 @@ def fetch_one(video_id: str, langs: str, out_dir: Path):
     try:
         transcript_list = api.list(video_id)
     except Exception as e:
+        if IP_BLOCKED_MARKER in str(e).lower():
+            raise
         print(f"[gap] {video_id}: no subtitles available ({type(e).__name__})", file=sys.stderr)
         return False
 
@@ -67,6 +72,7 @@ def main():
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--langs", default="vi,en")
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--sleep", type=float, default=2.0, help="giây nghỉ giữa các video, để tránh bị YouTube chặn IP")
     args = ap.parse_args()
 
     out_dir = Path(args.out_dir)
@@ -80,10 +86,18 @@ def main():
     gaps = []
     for i, row in enumerate(rows, 1):
         video_id = row["video_id"]
-        ok = fetch_one(video_id, args.langs, out_dir)
+        try:
+            ok = fetch_one(video_id, args.langs, out_dir)
+        except Exception as e:
+            print(f"[abort] {video_id}: YouTube is blocking this IP for transcripts ({e}). "
+                  f"Stopping early at {i-1}/{len(rows)} instead of burning through the rest as gaps.",
+                  file=sys.stderr)
+            break
         if not ok:
             gaps.append(video_id)
         print(f"[{i}/{len(rows)}] {video_id} -> {'ok' if ok else 'GAP'}", file=sys.stderr)
+        if args.sleep:
+            time.sleep(args.sleep)
 
     if gaps:
         gaps_path = Path("logs/gaps.csv")
