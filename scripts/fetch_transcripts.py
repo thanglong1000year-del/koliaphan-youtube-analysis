@@ -51,6 +51,8 @@ def fetch_one(video_id: str, langs: str, out_dir: Path):
     try:
         fetched = chosen.fetch()
     except Exception as e:
+        if IP_BLOCKED_MARKER in str(e).lower():
+            raise
         print(f"[warn] {video_id}: fetch failed: {e}", file=sys.stderr)
         return False
 
