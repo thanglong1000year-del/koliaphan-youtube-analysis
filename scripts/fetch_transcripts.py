@@ -9,10 +9,18 @@ endpoint is not affected by that requirement.
 
 Usage:
     python fetch_transcripts.py metadata/videos.csv --out-dir transcripts --langs vi,en [--limit N]
+
+If YouTube IP-blocks direct requests (common past ~100-150 videos in a row),
+set WEBSHARE_PROXY_USERNAME and WEBSHARE_PROXY_PASSWORD (from a Webshare
+"Residential" proxy plan) and this script will route requests through it:
+    export WEBSHARE_PROXY_USERNAME=...
+    export WEBSHARE_PROXY_PASSWORD=...
+    python fetch_transcripts.py metadata/videos.csv --out-dir transcripts
 """
 import argparse
 import csv
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -22,9 +30,21 @@ from youtube_transcript_api import YouTubeTranscriptApi
 IP_BLOCKED_MARKER = "blocking requests from your ip"
 
 
-def fetch_one(video_id: str, langs: str, out_dir: Path):
+def build_api():
+    """Use a Webshare residential proxy when WEBSHARE_PROXY_USERNAME/PASSWORD
+    are set (needed once YouTube has IP-blocked the direct connection)."""
+    username = os.environ.get("WEBSHARE_PROXY_USERNAME")
+    password = os.environ.get("WEBSHARE_PROXY_PASSWORD")
+    if username and password:
+        from youtube_transcript_api.proxies import WebshareProxyConfig
+        return YouTubeTranscriptApi(
+            proxy_config=WebshareProxyConfig(proxy_username=username, proxy_password=password)
+        )
+    return YouTubeTranscriptApi()
+
+
+def fetch_one(api: YouTubeTranscriptApi, video_id: str, langs: str, out_dir: Path):
     lang_list = [l.strip() for l in langs.split(",") if l.strip()]
-    api = YouTubeTranscriptApi()
     try:
         transcript_list = api.list(video_id)
     except Exception as e:
@@ -85,11 +105,13 @@ def main():
     if args.limit:
         rows = rows[: args.limit]
 
+    api = build_api()
+
     gaps = []
     for i, row in enumerate(rows, 1):
         video_id = row["video_id"]
         try:
-            ok = fetch_one(video_id, args.langs, out_dir)
+            ok = fetch_one(api, video_id, args.langs, out_dir)
         except Exception as e:
             print(f"[abort] {video_id}: YouTube is blocking this IP for transcripts ({e}). "
                   f"Stopping early at {i-1}/{len(rows)} instead of burning through the rest as gaps.",
