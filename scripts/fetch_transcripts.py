@@ -53,7 +53,7 @@ def fetch_one(api: YouTubeTranscriptApi, video_id: str, langs: str, out_dir: Pat
     except Exception as e:
         if IP_BLOCKED_MARKER in str(e).lower():
             raise
-        print(f"[gap] {video_id}: no subtitles available ({type(e).__name__})", file=sys.stderr)
+        print(f"[gap] {video_id}: no subtitles available ({type(e).__name__}: {e})", file=sys.stderr)
         return "gap"
 
     chosen, source = None, None
@@ -111,41 +111,41 @@ def main():
 
     api = build_api()
 
-    gaps = []
+    gaps_path = Path("logs/gaps.csv")
+    gaps_path.parent.mkdir(parents=True, exist_ok=True)
+    write_header = not gaps_path.exists() or gaps_path.stat().st_size == 0
+
+    num_gaps = 0
     skipped = 0
     done_count = 0
-    for i, row in enumerate(rows, 1):
-        video_id = row["video_id"]
-        try:
-            status = fetch_one(api, video_id, args.langs, out_dir, args.force)
-        except Exception as e:
-            print(f"[abort] {video_id}: YouTube is blocking this IP for transcripts ({e}). "
-                  f"Stopping early at {i-1}/{len(rows)} instead of burning through the rest as gaps.",
-                  file=sys.stderr)
-            break
-        if status == "gap":
-            gaps.append(video_id)
-        elif status == "skip":
-            skipped += 1
-        else:
-            done_count += 1
-        print(f"[{i}/{len(rows)}] {video_id} -> {status.upper()}", file=sys.stderr)
-        if args.sleep and status != "skip":
-            time.sleep(args.sleep)
+    with open(gaps_path, "a", newline="", encoding="utf-8") as gaps_file:
+        gaps_writer = csv.writer(gaps_file)
+        if write_header:
+            gaps_writer.writerow(["video_id", "missing", "note"])
 
-    if gaps:
-        gaps_path = Path("logs/gaps.csv")
-        gaps_path.parent.mkdir(parents=True, exist_ok=True)
-        write_header = not gaps_path.exists() or gaps_path.stat().st_size == 0
-        with open(gaps_path, "a", newline="", encoding="utf-8") as f:
-            w = csv.writer(f)
-            if write_header:
-                w.writerow(["video_id", "missing", "note"])
-            for vid in gaps:
-                w.writerow([vid, "transcript", "no manual/auto subtitles found"])
+        for i, row in enumerate(rows, 1):
+            video_id = row["video_id"]
+            try:
+                status = fetch_one(api, video_id, args.langs, out_dir, args.force)
+            except Exception as e:
+                print(f"[abort] {video_id}: YouTube is blocking this IP for transcripts ({e}). "
+                      f"Stopping early at {i-1}/{len(rows)} instead of burning through the rest as gaps.",
+                      file=sys.stderr)
+                break
+            if status == "gap":
+                num_gaps += 1
+                gaps_writer.writerow([video_id, "transcript", "no manual/auto subtitles found"])
+                gaps_file.flush()
+            elif status == "skip":
+                skipped += 1
+            else:
+                done_count += 1
+            print(f"[{i}/{len(rows)}] {video_id} -> {status.upper()}", file=sys.stderr)
+            if args.sleep and status != "skip":
+                time.sleep(args.sleep)
 
     print(f"[done] {done_count} fetched, {skipped} already had a transcript (skipped), "
-          f"{len(gaps)} gap(s) logged", file=sys.stderr)
+          f"{num_gaps} gap(s) logged", file=sys.stderr)
 
 
 if __name__ == "__main__":
