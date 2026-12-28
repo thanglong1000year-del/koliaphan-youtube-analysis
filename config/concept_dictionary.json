@@ -1,30 +1,59 @@
 {
-  "_comment": "Từ điển khái niệm rule-based dùng để đếm tần suất thuật ngữ theo từng video rồi cộng dồn toàn kênh, thay vì lưu lại nguyên văn nội dung lặp lại nhiều lần. Thêm alias/biến thể viết khi gặp trong transcript thực tế.",
-  "concepts": [
-    {
-      "id": "ema10",
-      "label": "EMA 10 tuần",
-      "aliases": ["EMA 10 tuan", "EMA10", "đường EMA 10 tuần", "ema 10w"]
-    },
-    {
-      "id": "rsi",
-      "label": "RSI",
-      "aliases": ["chỉ báo RSI", "relative strength index"]
-    },
-    {
-      "id": "trailing_stop",
-      "label": "Trailing stop",
-      "aliases": ["trailing stop loss", "dừng lỗ theo sau"]
-    },
-    {
-      "id": "macd",
-      "label": "MACD",
-      "aliases": []
-    },
-    {
-      "id": "cutloss",
-      "label": "Cắt lỗ",
-      "aliases": ["cut loss", "stop loss", "dừng lỗ"]
-    }
-  ]
+  "_comment": "Từ điển khái niệm rule-based dùng để đếm tần suất thuật ngữ theo từng video rồi cộng dồn toàn kênh, thay vì lưu lại nguyên văn nội dung lặp lại nhiều lần. Danh sách hạt giống cho kênh đầu tư tài chính; scripts/extract_fragments.py báo cáo tần suất thực tế để lọc bớt khái niệm không xuất hiện và bổ sung khái niệm mới phát hiện được. Lưu ý: transcript auto-caption tiếng Việt KHÔNG có dấu câu và có thể thiếu dấu thanh ở vài chỗ, nên alias nên viết cả dạng không dấu khi cần.",
+  "categories": {
+    "technical_indicator": [
+      {"id": "ema10", "label": "EMA 10 tuần", "aliases": ["ema 10 tuan", "ema10", "đường ema 10 tuần", "ema 10w", "ema 10 tuần"]},
+      {"id": "ema", "label": "EMA (trung bình động hàm mũ)", "aliases": ["đường ema", "exponential moving average", "ema"]},
+      {"id": "ma", "label": "Moving Average / MA", "aliases": ["trung bình động", "đường ma", "sma"]},
+      {"id": "rsi", "label": "RSI", "aliases": ["chỉ báo rsi", "relative strength index", "rsi"]},
+      {"id": "macd", "label": "MACD", "aliases": ["macd"]},
+      {"id": "fibonacci", "label": "Fibonacci", "aliases": ["fibonacci", "fibo", "fib retracement"]},
+      {"id": "support_resistance", "label": "Hỗ trợ / Kháng cự", "aliases": ["vùng hỗ trợ", "vùng kháng cự", "hỗ trợ", "kháng cự", "support", "resistance"]},
+      {"id": "trendline", "label": "Xu hướng / Đường xu hướng", "aliases": ["trendline", "đường xu hướng", "xu hướng tăng", "xu hướng giảm", "uptrend", "downtrend"]},
+      {"id": "volume", "label": "Khối lượng giao dịch", "aliases": ["khối lượng", "volume", "thanh khoản"]},
+      {"id": "breakout", "label": "Breakout / Phá vỡ", "aliases": ["breakout", "phá vỡ", "break out", "phá đỉnh"]},
+      {"id": "candlestick", "label": "Mô hình nến", "aliases": ["nến nhật", "mô hình nến", "cây nến", "candlestick"]},
+      {"id": "order_block", "label": "Order Block", "aliases": ["order block", "oder block"]},
+      {"id": "fvg", "label": "Fair Value Gap (FVG)", "aliases": ["fvg", "fair value gap", "khoảng trống giá trị"]},
+      {"id": "divergence", "label": "Phân kỳ (Divergence)", "aliases": ["phân kỳ", "divergence"]},
+      {"id": "chart_pattern", "label": "Mô hình giá", "aliases": ["mô hình giá", "mô hình vai đầu vai", "mô hình cốc tay cầm", "nêm", "tam giác"]}
+    ],
+    "risk_management": [
+      {"id": "cutloss", "label": "Cắt lỗ", "aliases": ["cắt lỗ", "cat lo", "cut loss", "stop loss", "dừng lỗ"]},
+      {"id": "trailing_stop", "label": "Trailing stop", "aliases": ["trailing stop", "trailing stop loss", "dừng lỗ theo sau", "dời stop"]},
+      {"id": "take_profit", "label": "Chốt lời", "aliases": ["chốt lời", "chot loi", "take profit", "chốt lãi"]},
+      {"id": "position_size", "label": "Quản lý khối lượng vị thế", "aliases": ["position size", "khối lượng lệnh", "tỷ trọng", "giải ngân bao nhiêu", "sizing"]},
+      {"id": "risk_reward", "label": "Tỷ lệ Risk/Reward", "aliases": ["risk reward", "rủi ro lợi nhuận", "r r"]},
+      {"id": "margin_leverage", "label": "Đòn bẩy / Margin", "aliases": ["đòn bẩy", "margin", "leverage", "call margin", "full margin"]},
+      {"id": "nav_drawdown", "label": "NAV / Drawdown tài khoản", "aliases": ["nav", "drawdown", "cháy tài khoản", "sụt giảm tài khoản"]},
+      {"id": "dca", "label": "DCA / Trung bình giá", "aliases": ["dca", "trung bình giá", "bình quân giá"]},
+      {"id": "risk_mgmt_general", "label": "Quản trị rủi ro (chung)", "aliases": ["quản trị rủi ro", "quản lý rủi ro", "quản lý vốn", "quản trị vốn"]}
+    ],
+    "psychology": [
+      {"id": "fomo", "label": "FOMO", "aliases": ["fomo", "sợ bỏ lỡ", "hưng phấn"]},
+      {"id": "fud", "label": "FUD / Hoảng loạn", "aliases": ["fud", "hoảng loạn", "bán tháo"]},
+      {"id": "discipline", "label": "Kỷ luật giao dịch", "aliases": ["kỷ luật", "tuân thủ hệ thống", "theo kế hoạch"]},
+      {"id": "revenge_trade", "label": "Gỡ lệnh / Trade trả thù", "aliases": ["gỡ lệnh", "gỡ gạc", "trade trả thù", "revenge"]},
+      {"id": "overtrade", "label": "Giao dịch quá mức", "aliases": ["overtrade", "giao dịch quá nhiều", "vào lệnh liên tục"]},
+      {"id": "patience", "label": "Kiên nhẫn / Chờ đợi điểm vào", "aliases": ["kiên nhẫn", "chờ đợi", "đứng ngoài", "cầm tiền mặt"]}
+    ],
+    "market_macro": [
+      {"id": "gold", "label": "Vàng", "aliases": ["giá vàng", "xauusd", "vàng thế giới", "vàng miếng", "vàng nhẫn"]},
+      {"id": "crypto", "label": "Tiền mã hoá / Crypto", "aliases": ["bitcoin", "btc", "crypto", "tiền mã hoá", "altcoin", "ethereum"]},
+      {"id": "stock_vn", "label": "Chứng khoán Việt Nam", "aliases": ["chứng khoán", "vnindex", "vn index", "cổ phiếu", "thị trường chứng khoán"]},
+      {"id": "macro_econ", "label": "Kinh tế vĩ mô", "aliases": ["lãi suất", "fed", "lạm phát", "tỷ giá", "kinh tế vĩ mô", "gdp"]},
+      {"id": "forex", "label": "Forex / Ngoại hối", "aliases": ["forex", "ngoại hối", "dxy", "đồng đô"]},
+      {"id": "real_estate", "label": "Bất động sản", "aliases": ["bất động sản", "nhà đất", "chung cư"]}
+    ],
+    "strategy_system": [
+      {"id": "trading_system", "label": "Hệ thống giao dịch", "aliases": ["hệ thống giao dịch", "phương pháp giao dịch", "chiến lược giao dịch", "hệ thống của tôi"]},
+      {"id": "backtest", "label": "Backtest / Kiểm thử chiến lược", "aliases": ["backtest", "kiểm thử", "test lại", "thống kê lịch sử"]},
+      {"id": "entry_point", "label": "Điểm vào lệnh", "aliases": ["điểm vào", "vào lệnh", "điểm mua", "giải ngân"]},
+      {"id": "exit_point", "label": "Điểm thoát lệnh", "aliases": ["điểm bán", "thoát lệnh", "đóng vị thế", "hạ tỷ trọng"]},
+      {"id": "swing_trade", "label": "Swing trade", "aliases": ["swing", "giao dịch theo sóng", "sóng trung hạn"]},
+      {"id": "scalping", "label": "Scalping / Lướt sóng ngắn", "aliases": ["scalping", "lướt sóng", "giao dịch trong ngày", "intraday"]},
+      {"id": "long_term_invest", "label": "Đầu tư dài hạn", "aliases": ["đầu tư dài hạn", "tích sản", "nắm giữ dài hạn", "đầu tư giá trị"]},
+      {"id": "portfolio", "label": "Danh mục đầu tư", "aliases": ["danh mục", "portfolio", "phân bổ tài sản", "cơ cấu danh mục"]}
+    ]
+  }
 }
