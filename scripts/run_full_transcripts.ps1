@@ -16,7 +16,7 @@ try {
 $env:WEBSHARE_PROXY_USERNAME = $username
 $env:WEBSHARE_PROXY_PASSWORD = $password
 
-python scripts\fetch_transcripts.py metadata\videos.csv --out-dir transcripts --langs vi,en --sleep 1
+python scripts\fetch_transcripts.py metadata\videos.csv --out-dir transcripts --langs vi,en --sleep 4 --retries 5 --retry-wait 5
 
 $env:WEBSHARE_PROXY_USERNAME = $null
 $env:WEBSHARE_PROXY_PASSWORD = $null
