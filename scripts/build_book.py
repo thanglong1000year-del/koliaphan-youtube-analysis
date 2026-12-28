@@ -31,6 +31,67 @@ SRC_INLINE = re.compile(r"\s*\[\s*" + _REF + r"(?:\s*[;,]\s*" + _REF + r")*\s*\]
 STUDY_SKIP = {"95_traceability.md"}
 
 # Ghi đè phần dàn trang khổ A5 khi đọc trên màn hình
+SIDEBAR_JS = """
+(function () {
+  var sb = document.getElementById('sidebar');
+  if (!sb) return;
+  var chaps = [].slice.call(sb.querySelectorAll('.chap'));
+
+  // mở / đóng một chương
+  chaps.forEach(function (c) {
+    var btn = c.querySelector('.caret');
+    if (btn) btn.addEventListener('click', function () { c.classList.toggle('open'); });
+  });
+
+  // nút mục lục trên màn hình hẹp
+  var tg = document.getElementById('sb-toggle'), bd = document.getElementById('sb-backdrop');
+  function close() { sb.classList.remove('open'); bd.classList.remove('open'); }
+  if (tg) tg.addEventListener('click', function () {
+    sb.classList.toggle('open'); bd.classList.toggle('open');
+  });
+  if (bd) bd.addEventListener('click', close);
+  sb.addEventListener('click', function (e) {
+    if (e.target.tagName === 'A' && window.matchMedia('(max-width: 70rem)').matches) close();
+  });
+
+  // bám theo phần đang đọc
+  var links = {}, targets = [];
+  [].slice.call(sb.querySelectorAll('a[href^="#"]')).forEach(function (a) {
+    var id = decodeURIComponent(a.getAttribute('href').slice(1));
+    var el = document.getElementById(id);
+    if (el) { links[id] = a; targets.push(el); }
+  });
+  var current = null;
+  function sync() {
+    var best = null;
+    for (var i = 0; i < targets.length; i++) {
+      if (targets[i].getBoundingClientRect().top <= 140) best = targets[i]; else break;
+    }
+    if (!best || best === current) return;
+    current = best;
+    for (var k in links) links[k].classList.remove('active');
+    var a = links[best.id];
+    if (!a) return;
+    a.classList.add('active');
+    var chap = a.closest('.chap');
+    if (chap && !chap.classList.contains('open')) {
+      chaps.forEach(function (c) { if (c !== chap) c.classList.remove('open'); });
+      chap.classList.add('open');
+    }
+    if (a.getBoundingClientRect().bottom > sb.clientHeight ||
+        a.getBoundingClientRect().top < 0) {
+      a.scrollIntoView({ block: 'nearest' });
+    }
+  }
+  var tick = false;
+  window.addEventListener('scroll', function () {
+    if (tick) return; tick = true;
+    requestAnimationFrame(function () { sync(); tick = false; });
+  }, { passive: true });
+  sync();
+})();
+"""
+
 SCREEN_CSS = """
 @media screen {
   html { background: #f1efe9; }
@@ -53,15 +114,60 @@ SCREEN_CSS = """
   .callout { margin: 1.4rem 0; padding: .9rem 1.1rem; border-radius: 6px; }
   table { font-size: .92rem; margin: 1.2rem 0; }
   code { font-size: .88em; }
-  nav.toc { margin: 2rem 0 1rem; padding: 1.1rem 1.3rem;
-            background: #faf8f3; border: 1px solid #e3e0d8; border-radius: 6px; }
-  nav.toc h2 { margin: 0 0 .6rem; font-size: 1.05rem; }
-  nav.toc ol { margin: 0; padding-left: 1.3rem; }
-  nav.toc li { margin: .28rem 0; line-height: 1.45; }
-  nav.toc a { color: #1d4ed8; text-decoration: none; }
-  nav.toc a:hover { text-decoration: underline; }
+  /* ---- Mục lục cây cố định bên trái ---- */
+  #sidebar {
+    position: fixed; top: 0; left: 0; width: 19rem; height: 100vh;
+    overflow-y: auto; background: #faf8f3; border-right: 1px solid #e3e0d8;
+    font-size: 14px; line-height: 1.45; z-index: 20;
+  }
+  .sb-head { font-family: var(--font-head); font-weight: 700; font-size: 1rem;
+             padding: 1.1rem 1.2rem .7rem; border-bottom: 1px solid #e8e5dd;
+             position: sticky; top: 0; background: #faf8f3; }
+  .tree { padding: .7rem .5rem 3rem; }
+  .tree ul { list-style: none; margin: 0; padding: 0; }
+  .tree .row { display: flex; align-items: flex-start; gap: .15rem; }
+  .tree a { display: block; flex: 1; padding: .3rem .5rem; border-radius: 4px;
+            color: #33383f; text-decoration: none; text-align: left; }
+  .tree a:hover { background: #efece4; color: #111; }
+  .tree .chap > .row > a { font-weight: 600; }
+  .tree .leaf > .row { padding-left: 1.35rem; }
+  .tree a.active { background: #e7edfb; color: #1d4ed8; font-weight: 600; }
+  .caret {
+    flex: 0 0 auto; width: 1.2rem; height: 1.55rem; margin-top: .05rem;
+    border: 0; background: none; cursor: pointer; color: #8a8f98;
+    font: inherit; line-height: 1; padding: 0;
+  }
+  .caret::before { content: "▸"; display: inline-block; transition: transform .15s; }
+  .chap.open > .row > .caret::before { transform: rotate(90deg); }
+  .caret:hover { color: #33383f; }
+  .subs { display: none; margin: 0 0 .25rem 0; }
+  .chap.open > .subs { display: block; }
+  .subs a { padding-left: 1.85rem; font-size: 13.2px; color: #5d6470; }
+
+  #sb-toggle { display: none; }
+  #sb-backdrop { display: none; }
+
+  body { margin-left: 21rem; margin-right: 1.5rem; }
 }
-@media print { nav.toc { display: none; } }
+
+/* Màn hình hẹp: mục lục trượt ra khi bấm nút */
+@media screen and (max-width: 70rem) {
+  body { margin-left: auto; margin-right: auto; }
+  #sidebar { transform: translateX(-100%); transition: transform .2s ease; }
+  #sidebar.open { transform: none; box-shadow: 0 0 2rem rgba(0,0,0,.18); }
+  #sb-toggle {
+    display: block; position: fixed; top: .8rem; left: .8rem; z-index: 30;
+    width: 2.4rem; height: 2.4rem; font-size: 1.1rem; cursor: pointer;
+    background: #faf8f3; color: #33383f;
+    border: 1px solid #ddd9d0; border-radius: 6px;
+  }
+  #sidebar.open .sb-head { padding-left: 3.6rem; }
+  #sb-backdrop.open {
+    display: block; position: fixed; inset: 0; z-index: 10;
+    background: rgba(0,0,0,.28);
+  }
+}
+@media print { #sidebar, #sb-toggle, #sb-backdrop { display: none !important; } }
 """
 
 
@@ -81,18 +187,43 @@ def embed_images(body_html: str, base_dir: Path) -> str:
     return re.sub(r'<img[^>]*\bsrc="([^"]+)"', repl, body_html)
 
 
-def build_toc(body_html: str) -> str:
-    """Mục lục dựng từ các thẻ h1 (mỗi chương một dòng)."""
-    items = re.findall(r'<h1 id="([^"]+)">(.*?)</h1>', body_html, flags=re.S)
-    if len(items) < 2:
+def _plain(t: str) -> str:
+    return html.escape(re.sub(r"<[^>]+>", "", t).strip())
+
+
+def build_sidebar(body_html: str) -> str:
+    """Mục lục cây: chương (h1) mở ra các mục con (h2), dựng theo thứ tự tài liệu."""
+    heads = [(m.group(1), m.group(2), _plain(m.group(3)))
+             for m in re.finditer(r'<h([12]) id="([^"]+)">(.*?)</h\1>', body_html, flags=re.S)]
+    if len(heads) < 2:
         return ""
-    lis = "".join(
-        f'<li><a href="#{hid}">{re.sub(r"<[^>]+>", "", title).strip()}</a></li>'
-        for hid, title in items[1:]
+
+    chapters = []           # [(hid, tiêu đề, [(hid con, tiêu đề con), ...])]
+    for level, hid, title in heads:
+        if level == "1":
+            chapters.append((hid, title, []))
+        elif chapters:
+            chapters[-1][2].append((hid, title))
+
+    lis = []
+    for hid, title, subs in chapters:
+        link = f'<a href="#{hid}">{title}</a>'
+        if subs:
+            kids = "".join(f'<li><a href="#{s_hid}">{s_title}</a></li>'
+                           for s_hid, s_title in subs)
+            lis.append(
+                '<li class="chap">'
+                '<div class="row"><button class="caret" aria-label="Mở rộng"></button>'
+                f'{link}</div><ul class="subs">{kids}</ul></li>')
+        else:
+            lis.append(f'<li class="chap leaf"><div class="row">{link}</div></li>')
+
+    return (
+        '<button id="sb-toggle" aria-label="Mục lục">☰</button>'
+        '<aside id="sidebar"><div class="sb-head">Mục lục</div>'
+        f'<nav class="tree"><ul>{"".join(lis)}</ul></nav></aside>'
+        '<div id="sb-backdrop"></div>'
     )
-    return f'<nav class="toc"><h2>Mục lục</h2><ol>{lis}</ol></nav>'
-
-
 
 
 def convert_callouts(md_text: str) -> str:
@@ -169,12 +300,9 @@ def main():
 
     if args.standalone:
         body = embed_images(body, book_dir.resolve())
-        toc = build_toc(body)
-        if toc:
-            # đặt mục lục ngay trước chương đầu tiên, không chen vào trang tiêu đề
-            heads = list(re.finditer(r"<h1 id=", body))
-            pos = heads[1].start() if len(heads) > 1 else len(body)
-            body = body[:pos] + toc + "\n" + body[pos:]
+        sidebar = build_sidebar(body)
+        if sidebar:
+            body = sidebar + "\n" + body + "\n<script>" + SIDEBAR_JS + "</script>"
         head = ("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
                 "<style>\n" + css_path.read_text(encoding="utf-8") + SCREEN_CSS + "\n</style>")
     else:
