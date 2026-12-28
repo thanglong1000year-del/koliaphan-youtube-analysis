@@ -80,3 +80,22 @@ th, td { border-bottom: .5pt solid #d6d9de; padding: 1.5mm 2mm; text-align: left
 th { background: #f0f2f5; font-weight: 600; }
 
 .disclaimer { font-size: 9pt; color: var(--muted); border: .5pt solid #d6d9de; padding: 4mm; margin: 6mm 0; }
+
+/* ---- Hình minh hoạ (Pha 10) ---- */
+img {
+  display: block;
+  max-width: 100%;
+  max-height: 72mm;
+  margin: 0.9em auto 0.2em auto;
+}
+h1, h2, h3 { page-break-after: avoid; }
+figcaption {
+  display: block;
+  font-size: 8pt;
+  line-height: 1.45;
+  color: #5b6168;
+  text-align: center;
+  margin: 0 0 1.1em 0;
+  padding: 0 4mm;
+  font-style: italic;
+}

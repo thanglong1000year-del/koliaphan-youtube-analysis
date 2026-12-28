@@ -22,7 +22,11 @@ CALLOUT_KINDS = {"RULE": ("rule", "Quy tắc"), "WARNING": ("warning", "Góc ph�
                  "NOTE": ("summary", "Ghi chú")}
 
 SRC_LINE = re.compile(r"\*\*Nguồn:\*\*.*$", re.MULTILINE)
-SRC_INLINE = re.compile(r"\[([A-Za-z0-9_\-]{6,15}) @ (\d{1,2}:\d{2}(?::\d{2})?)\]")
+_REF = r"[A-Za-z0-9_\-]{6,15}\s*@\s*\d{1,2}:\d{2}(?::\d{2})?"
+# Khớp cả cụm nhiều nguồn: [id @ 02:25; id2 @ 08:25]
+SRC_INLINE = re.compile(r"\s*\[\s*" + _REF + r"(?:\s*[;,]\s*" + _REF + r")*\s*\]")
+# Bản học tập không kèm phụ lục truy xuất nguồn
+STUDY_SKIP = {"95_traceability.md"}
 
 
 def convert_callouts(md_text: str) -> str:
@@ -56,7 +60,10 @@ def apply_edition(md_text: str, edition: str) -> str:
     if edition != "study":
         return md_text
     md_text = SRC_LINE.sub("", md_text)
-    return SRC_INLINE.sub("", md_text)
+    md_text = SRC_INLINE.sub("", md_text)
+    # dọn khoảng trắng thừa còn lại trước dấu câu
+    md_text = re.sub(r" +([,.;:)])", r"\1", md_text)
+    return re.sub(r"[ \t]+\n", "\n", md_text)
 
 
 def main():
@@ -74,6 +81,8 @@ def main():
     parts = []
     for folder in ("00_front_matter", "chapters", "90_back_matter"):
         for path in sorted((book_dir / folder).glob("*.md")):
+            if args.edition == "study" and path.name in STUDY_SKIP:
+                continue
             parts.append(path.read_text(encoding="utf-8"))
     if not parts:
         raise SystemExit(f"Không tìm thấy file .md nào trong {book_dir}")
