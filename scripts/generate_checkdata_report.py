@@ -24,11 +24,20 @@ def main():
     videos_path = Path(args.videos_csv)
     total = 0
     video_ids = []
+    duration_by_id = {}
     if videos_path.exists():
         with open(videos_path, encoding="utf-8") as f:
             rows = list(csv.DictReader(f))
         video_ids = [r["video_id"] for r in rows if r.get("video_id")]
         total = len(video_ids)
+        for r in rows:
+            vid = r.get("video_id")
+            dur = r.get("duration_seconds")
+            if vid and dur:
+                try:
+                    duration_by_id[vid] = float(dur)
+                except ValueError:
+                    pass
 
     transcripts_dir = Path(args.transcripts_dir)
     comments_dir = Path(args.comments_dir)
@@ -38,6 +47,7 @@ def main():
     auto_count = 0
     with_comments = 0
     total_comments = 0
+    possibly_truncated = []
 
     for vid in video_ids:
         t_path = transcripts_dir / f"{vid}.json"
@@ -48,6 +58,17 @@ def main():
                 manual_count += 1
             else:
                 auto_count += 1
+
+            segments = data.get("segments") or []
+            duration = duration_by_id.get(vid)
+            if segments and duration:
+                last_end = max(s.get("end", 0) for s in segments)
+                gap = duration - last_end
+                # Flag only a real shortfall: more than 10% of the video AND
+                # more than 30s, so a normal silent outro isn't flagged.
+                if gap > max(30, duration * 0.1):
+                    possibly_truncated.append((vid, duration, last_end, gap))
+
         c_path = comments_dir / f"{vid}.json"
         if c_path.exists():
             comments = json.loads(c_path.read_text(encoding="utf-8"))
@@ -75,13 +96,24 @@ def main():
         f"- Có file comments: **{with_comments}/{total}** ({pct(with_comments, total)})",
         f"  - Tổng số comment đã thu thập: {total_comments}",
         f"- Số video nằm trong `logs/gaps.csv` (thiếu dữ liệu): **{len(gap_rows)}**",
+        f"- Video transcript nghi bị cắt ngắn (giây cuối transcript lệch nhiều so với duration thật): "
+        f"**{len(possibly_truncated)}**",
         "",
         "## Ghi chú",
         "",
         "- Không có dữ liệu nào được bịa: video thiếu transcript/comment được ghi vào "
         "`logs/gaps.csv` thay vì được gán nội dung giả định.",
+        "- Mỗi video có transcript được đối chiếu giây kết thúc cuối cùng với `duration_seconds` "
+        "trong metadata; lệch quá 30s và quá 10% thời lượng thì bị liệt vào diện nghi cắt ngắn.",
         "- Báo cáo này cần Son Trinh duyệt trước khi chuyển sang Pha 2 (làm sạch & phân đoạn).",
     ]
+
+    if possibly_truncated:
+        lines += ["", "## Video nghi bị cắt ngắn (cần rà soát lại)", "",
+                   "| video_id | duration (s) | transcript kết thúc (s) | thiếu (s) |",
+                   "|---|---|---|---|"]
+        for vid, duration, last_end, gap in sorted(possibly_truncated, key=lambda x: -x[3]):
+            lines.append(f"| {vid} | {duration:.0f} | {last_end:.0f} | {gap:.0f} |")
 
     Path(args.out).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"[done] wrote {args.out}")
