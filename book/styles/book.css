@@ -1,0 +1,82 @@
+/* Dàn trang sách tiếng Việt — dùng với WeasyPrint (Markdown -> HTML -> PDF).
+   Font: Be Vietnam Pro (thân bài) + Noto Serif (tiêu đề). Nếu máy không có, đổi
+   font-family trong hai biến dưới đây sang font sẵn có hỗ trợ đủ dấu tiếng Việt. */
+
+:root {
+  --font-body: "Be Vietnam Pro", "Noto Sans", "Segoe UI", sans-serif;
+  --font-head: "Noto Serif", "Times New Roman", serif;
+  --ink: #1a1a1a;
+  --muted: #5d6470;
+  --rule: #1f7a4d;      /* hộp quy tắc  */
+  --warn: #c2410c;      /* góc phản biện */
+  --case: #1d4ed8;      /* case study   */
+  --sum: #6b7280;       /* tóm tắt      */
+  --paper: #fffdf8;
+}
+
+@page {
+  size: A5;
+  margin: 18mm 16mm 20mm 16mm;
+  @top-center { content: string(booktitle); font-family: var(--font-body); font-size: 8pt; color: #8a8f98; }
+  @bottom-center { content: counter(page); font-family: var(--font-body); font-size: 9pt; color: #8a8f98; }
+}
+@page :first { @top-center { content: none; } @bottom-center { content: none; } }
+
+body {
+  font-family: var(--font-body);
+  font-size: 11pt;
+  line-height: 1.62;
+  color: var(--ink);
+  background: var(--paper);
+  hyphens: none;            /* tiếng Việt không ngắt từ bằng gạch nối */
+  text-align: justify;
+}
+
+h1 { string-set: booktitle content(); font-family: var(--font-head); font-size: 20pt; line-height: 1.25;
+     page-break-before: always; margin: 0 0 4mm; }
+h1:first-of-type { page-break-before: avoid; }
+h2 { font-family: var(--font-head); font-size: 14pt; margin: 8mm 0 3mm; }
+h3 { font-size: 11.5pt; font-weight: 600; margin: 6mm 0 2mm; }
+p { margin: 0 0 3mm; orphans: 2; widows: 2; }
+
+/* Câu hỏi dẫn dắt đầu chương */
+blockquote.lead {
+  font-family: var(--font-head); font-size: 11.5pt; font-style: italic;
+  color: var(--muted); border-left: 2pt solid var(--muted);
+  margin: 0 0 6mm; padding: 2mm 0 2mm 4mm; text-align: left;
+}
+
+/* Callout: <div class="callout rule"> ... sinh bởi scripts/build_book.py từ [!RULE] */
+.callout {
+  border-left: 3pt solid var(--sum);
+  background: #f4f5f7;
+  padding: 3mm 4mm; margin: 4mm 0; page-break-inside: avoid;
+  font-size: 10.5pt; text-align: left;
+}
+.callout .callout-title {
+  font-weight: 700; font-size: 9.5pt; letter-spacing: .04em;
+  text-transform: uppercase; display: block; margin-bottom: 1.5mm;
+}
+.callout p:last-child { margin-bottom: 0; }
+.callout.rule    { border-color: var(--rule); background: #eef7f1; }
+.callout.rule    .callout-title { color: var(--rule); }
+.callout.warning { border-color: var(--warn); background: #fdf1e9; }
+.callout.warning .callout-title { color: var(--warn); }
+.callout.case    { border-color: var(--case); background: #eef2fd; }
+.callout.case    .callout-title { color: var(--case); }
+.callout.summary { border-color: var(--sum); background: #f3f4f6; }
+.callout.summary .callout-title { color: var(--sum); }
+
+/* Nguồn truy xuất [video_id @ mm:ss] */
+.src { font-size: 8.5pt; color: var(--muted); font-variant-numeric: tabular-nums; }
+code { font-size: 9.5pt; background: #eceef1; padding: 0 1mm; border-radius: 1pt; }
+
+figure { margin: 5mm 0; page-break-inside: avoid; text-align: center; }
+figure img { max-width: 100%; }
+figcaption { font-size: 9pt; color: var(--muted); margin-top: 1.5mm; text-align: center; }
+
+table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 4mm 0; page-break-inside: avoid; }
+th, td { border-bottom: .5pt solid #d6d9de; padding: 1.5mm 2mm; text-align: left; }
+th { background: #f0f2f5; font-weight: 600; }
+
+.disclaimer { font-size: 9pt; color: var(--muted); border: .5pt solid #d6d9de; padding: 4mm; margin: 6mm 0; }

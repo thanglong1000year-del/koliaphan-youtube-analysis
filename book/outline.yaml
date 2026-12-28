@@ -1,0 +1,425 @@
+# Pha 8 — Book Blueprint
+# Cấu trúc sách dựng từ dữ liệu thật: 1.137 transcript, 4.569 topic unit.
+# Mỗi chương neo vào các unit có thật (video_id @ mm:ss). Mức bằng chứng:
+#   A = quy tắc/khung cụ thể, lặp lại nhiều video
+#   B = giải thích khái niệm
+#   C = quan điểm, dự báo, giai thoại  (chỉ dùng làm minh hoạ, không làm luận điểm)
+
+meta:
+  title: "Đọc thị trường qua lăng kính vĩ mô"
+  subtitle: "Ghi chép hệ thống hoá từ 1.137 video của kênh Kolia Phan"
+  purpose: "Tài liệu học tập cá nhân — không phải lời khuyên đầu tư"
+  source_channel: "Kolia Phan (@koliaphan)"
+  data_basis: "1.137/1.357 video có phụ đề tự động; không có dữ liệu bình luận"
+  editions: [research, study]
+
+# Bản đồ độ sâu — số topic unit có nhắc tới mỗi chủ đề, dùng để phân bổ dung lượng chương.
+# Nguyên tắc: viết dày ở nơi kênh có chiều sâu thật, viết mỏng hoặc gộp ở nơi dữ liệu thưa,
+# và tuyệt đối không mở chương cho chủ đề gần như không có bằng chứng.
+depth_map:
+  manh_nhat:            # thế mạnh thật sự — chiếm phần lớn dung lượng sách
+    gold: 1702
+    stock_vn: 1120
+    macro_econ: 935
+    support_resistance: 845
+  vua:                  # đủ để viết một chương chắc chắn
+    take_profit: 453
+    crypto: 332
+    forex: 271
+    real_estate: 193
+    fud: 175
+    patience: 150
+  mong:                 # chỉ làm mục nhỏ trong chương khác, không mở chương riêng
+    risk_mgmt_general: 91
+    entry_point: 68
+    cutloss: 60
+    exit_point: 9
+  khong_co:             # 0 lần trong 1.137 video — sách phải nói rõ là kênh không bàn tới
+
+    - order_block
+    - fvg
+    - risk_reward
+    - overtrade
+    - trailing_stop   # thuật ngữ không xuất hiện, nhưng thao tác "nâng dần stop loss" thì có
+
+# Bản đồ SỨC HÚT — view trung bình mỗi video theo khái niệm, đo trên metadata.
+# Đây là phép đo thứ hai, quan trọng không kém depth_map: nó cho biết kênh GIỎI NHẤT ở đâu,
+# trong khi depth_map chỉ cho biết kênh NÓI NHIỀU NHẤT về cái gì. Hai câu trả lời khác nhau.
+engagement_map:
+  trung_binh_toan_kenh: 10910
+  theo_khai_niem:       # view trung bình / video
+    breakout: 37801
+    rsi: 29079
+    divergence: 26001
+    volume: 15000
+    macd: 12705
+    stock_vn: 7091
+    gold: 6417
+  ket_luan: >
+    Nội dung dạy kỹ thuật (breakout, RSI, phân kỳ, khối lượng, MACD) kéo view cao gấp 2-3,5
+    lần trung bình kênh, trong khi vàng và vĩ mô — tuy được nhắc nhiều nhất — lại thấp hơn
+    trung bình. Thế mạnh thật của tác giả nằm ở các bài giảng kỹ thuật cô đọng, không phải
+    ở bản tin thị trường hằng ngày. Sách phải phản ánh điều này: dành hẳn một phần cho khung
+    đọc sức mạnh xu hướng, và lấy các video giảng bài làm xương sống thay vì livestream.
+  video_tru_cot:
+    - { id: "57YGeGHTFc0", views: 493185, likes: 17198, note: "Bài giảng phân tích kỹ thuật đầy đủ nhất — nguồn chính cho phần hỗ trợ/kháng cự và MACD" }
+    - { id: "tBd3go8dY_0", views: 220000, note: "Bí Mật Dòng Tiền tập 1 — nguồn chính cho bậc thang tài sản" }
+    - { id: "vfjegxHDOwI", note: "30 năm kinh nghiệm gói trong một video — trùng lặp nhiều với 57YGeGHTFc0, dùng để đối chiếu" }
+    - { id: "MX_irxb1hU4", note: "3 công cụ phân tích — checklist bán nhiều tín hiệu" }
+
+# Lưu ý biên tập quan trọng: kênh đã đổi hẳn format theo thời gian.
+#   2022: 25 video/năm,  trung bình 79.834 view  — bài giảng cô đọng
+#   2023: 53 video/năm,  trung bình 47.200
+#   2024: 117 video/năm, trung bình 19.497
+#   2025: 383 video/năm, trung bình 8.812
+#   2026: 779 video/năm, trung bình 5.970        — livestream hỏi đáp gần như hằng ngày
+# Hơn 85% transcript thuộc giai đoạn 2025-2026 (văn nói rời rạc, bám thời sự), còn phần
+# giảng giải mạch lạc nhất lại nằm ở nhóm video 2022-2023. Khi trích fragment cho các chương
+# khái niệm, ưu tiên nhóm cũ; dùng nhóm mới cho hộp "Hỏi đáp thật" và ví dụ bối cảnh.
+# Lời nói đầu của sách phải nói rõ điều này để người đọc hiểu vì sao độ sâu giữa các chương khác nhau.
+
+# Hai thế mạnh về hình thức, khai thác xuyên suốt mọi chương:
+#
+# 1. Khung trung bình động là chữ ký kỹ thuật thật của kênh. Kênh gần như không dùng
+#    công cụ SMC/ICT, mà quy mọi nhận định về một bộ đường quen thuộc:
+#      MA 10 tuần, MA 20 tuần  -> xu thế trung hạn, mốc thoát khi thủng
+#      MA 50 ngày, MA 200 ngày -> kháng cự/hỗ trợ động, vùng mua dài hạn
+#      "lát cắt tử thần" (MA 10 tuần cắt xuống) -> tín hiệu thoát để quản trị rủi ro
+#    Mỗi chương kỹ thuật phải quy chiếu về bộ đường này thay vì lý thuyết chung.
+#
+# 2. Hỏi đáp trực tiếp với nhà đầu tư. Vì không có dữ liệu bình luận, phần hỏi đáp nằm
+#    ngay trong transcript livestream là nguồn duy nhất cho thấy người học thật sự vướng ở
+#    đâu — và nhiều lần kênh đính chính thẳng giả định sai của người hỏi. Mỗi chương kết
+#    bằng một hộp "Hỏi đáp thật" lấy từ một câu hỏi có thật, kèm mốc giờ.
+qa_boxes:
+  - { chapter: ch04, ref: "yBkSDSHwgo8 @ 07:14", q: "Phân bổ 70% bất động sản, 30% BTC có ổn không?" }
+  - { chapter: ch08, ref: "cRcmOl43kXI @ 07:11", q: "Danh mục 5 mã giữ 3-5 năm, chỉ gom khi thị trường đỏ, có an toàn không?" }
+  - { chapter: ch16, ref: "bJ82fJ0kl54 @ 08:22", q: "Còn tiền mặt, có nên tích sản vàng nữa không?" }
+  - { chapter: ch16, ref: "4Wgv4H7kT1g @ 08:23", q: "Bắt đáy lỗ thì giữ 10 năm lãi 30% được không?" }
+  - { chapter: ch17, ref: "l-CxJodmqVQ @ 06:03", q: "Xác suất dự báo 80-85% và win rate 90% dựa trên gì?" }
+
+parts:
+
+  - id: part1
+    title: "Phần I — Khung nhìn: vì sao vĩ mô đi trước đồ thị"
+    chapters:
+
+      - id: ch01
+        title: "Khủng hoảng và cơ hội: chủ đề kéo người xem nhiều nhất"
+        target_words: 1300
+        note: >
+          Đặt làm chương mở đầu vì đây là mô-típ có sức hút lớn nhất toàn kênh: phần lớn video
+          trên 100.000 view đều xoay quanh khủng hoảng kinh tế và cơ hội đi kèm. Chương này
+          vừa mở sách bằng đúng chất liệu mạnh nhất, vừa dạy người đọc cách đọc chính mô-típ đó
+          một cách tỉnh táo.
+        learning_objectives:
+          - "Hiểu lập luận trung tâm: khủng hoảng là lúc tài sản đổi chủ, nên cơ hội lớn nhất nằm trong giai đoạn sợ hãi nhất"
+          - "Nhận ra điều kiện bắt buộc để khai thác được cơ hội đó: tiền mặt và kế hoạch chuẩn bị từ trước"
+          - "Đọc một tiêu đề dạng 'khủng hoảng / cơ hội đời người' mà không bị cuốn theo cảm xúc"
+        evidence:
+          - { ref: "bJ82fJ0kl54 @ 05:59", level: A, note: "thang VIX: 30-40 hoảng loạn, 40-60 khủng hoảng — cách lượng hoá nỗi sợ" }
+          - { ref: "425Vrxe4-hc @ 04:50", level: A, note: "muốn mua lúc khủng hoảng thì phải chuẩn bị sẵn lượng tiền mặt lớn từ trước" }
+          - { ref: "jAgn5ow7984 @ 02:25", level: A, note: "năm nào cũng có nhịp giảm 20-25%, nên lập kế hoạch trước cho nhịp giảm; mua phải kèm kế hoạch bán" }
+          - { ref: "59ZKLAVh4-U @ 04:50", level: C, note: "liệt kê năm nguyên nhân khiến tài sản bị bán tháo — dự báo theo thời điểm" }
+          - { ref: "engagement_map", level: A, note: "mô-típ khủng hoảng/cơ hội chiếm phần lớn nhóm video trên 100.000 view" }
+        case_study: "Nhịp giảm 20-25% xuất hiện gần như hằng năm và cách chuẩn bị trước cho nó"
+        visuals:
+          - { id: ch01_fig1, type: chart, desc: "Thang VIX mô phỏng với ba dải: bình thường, hoảng loạn, khủng hoảng" }
+          - { id: ch01_fig2, type: flowchart, desc: "Chuẩn bị trước khủng hoảng: tiền mặt → danh sách tài sản muốn mua → vùng giá → kế hoạch bán" }
+        counterpoint: >
+          Chính mô-típ này cũng là công thức thu hút người xem, nên cần tách phần phương pháp
+          (chuẩn bị tiền mặt, lập kế hoạch cho nhịp giảm — hoàn toàn đúng đắn) khỏi phần dự báo
+          khủng hoảng cụ thể. Dự báo về một cuộc khủng hoảng sắp tới được lặp lại nhiều năm liền
+          thì cuối cùng sẽ có lần đúng, mà điều đó không chứng minh được năng lực dự báo.
+
+      - id: ch02
+        title: "Giả thiết nền: tiền mất giá theo thời gian"
+        learning_objectives:
+          - "Phát biểu được luận điểm gốc mà toàn bộ phần còn lại dựa lên: sức mua của tiền giảm dần, nên tài sản tính bằng tiền có xu hướng tăng danh nghĩa"
+          - "Phân biệt 'tài sản tăng giá' với 'tiền mất giá' — cùng một hiện tượng nhìn từ hai phía"
+        evidence:
+          - { ref: "fDj5i-u8tC4 @ 07:12", level: B, note: "xu thế tiền mất giá, chọn tài sản quý và hiếm" }
+          - { ref: "65-DUmSsZWo @ 01:12", level: C, note: "người giàu VN chủ yếu nhờ đất — giai thoại, dùng để mở đề" }
+          - { ref: "tBd3go8dY_0 @ 38:12", level: A, note: "xếp hạng bậc thang tài sản" }
+        case_study: "Vì sao gửi tiết kiệm là bậc thấp nhất trong bậc thang tài sản"
+        visuals:
+          - { id: ch02_fig1, type: flowchart, desc: "Sơ đồ: tiền mất giá → dòng tiền tìm nơi trú → bốn lớp tài sản" }
+        counterpoint: "Luận điểm này đúng dài hạn nhưng không nói gì về thời điểm; tài sản vẫn có thể giảm nhiều năm"
+
+      - id: ch03
+        title: "Vĩ mô ra tín hiệu trước đồ thị"
+        learning_objectives:
+          - "Giải thích vì sao tin vĩ mô thường đi trước tín hiệu kỹ thuật"
+          - "Đọc được chuỗi: lãi suất Mỹ & Việt Nam thấp → dòng tiền rẻ → thị trường VN đi lên"
+          - "Hiểu khái niệm 'mọi thứ đã thể hiện vào giá' và vì sao tin xấu đôi khi làm giá tăng"
+        evidence:
+          - { ref: "DyBOL2e0Bw0 @ 08:23", level: A, note: "so sánh sức mạnh phân tích vĩ mô với phân tích kỹ thuật; ví dụ lãi suất 2004" }
+          - { ref: "y47EV5f1gSE @ 07:10", level: A, note: "cơ chế: nâng lãi suất → chỉnh ngắn hạn → tay to vào lại khi mọi thứ đã biết trước" }
+          - { ref: "SuEniOLvciI @ 01:11", level: B, note: "đọc biên bản họp Fed (Fed Minutes)" }
+          - { ref: "YyeofhNjLAU @ 00:00", level: B, note: "chu kỳ thắt chặt của Fed, ECB, BOJ và kỳ vọng lạm phát" }
+          - { ref: "gZU6tLLI2FU @ 04:49", level: C, note: "dự báo lợi suất trái phiếu 10 năm — số liệu theo thời điểm, không dùng làm quy tắc" }
+        case_study: "Một tuần vĩ mô điển hình: bảng lương Mỹ → kỳ vọng lãi suất → phản ứng của vàng và chứng khoán"
+        visuals:
+          - { id: ch03_fig1, type: flowchart, desc: "Chuỗi truyền dẫn: dữ liệu vĩ mô → kỳ vọng lãi suất → dòng tiền → giá tài sản" }
+          - { id: ch03_fig2, type: chart, desc: "Biểu đồ mô phỏng: hai đường lãi suất Mỹ/VN thấp trùng với giai đoạn thị trường VN tăng" }
+        counterpoint: "Quan hệ lãi suất - thị trường là thống kê thô, không phải nhân quả chắc chắn; kênh không đưa số liệu kiểm định"
+
+      - id: ch04
+        title: "Bậc thang tài sản: tiết kiệm → vàng → đất → cổ phiếu"
+        learning_objectives:
+          - "Xếp được bốn lớp tài sản theo thứ tự mà kênh đề xuất và lý do của từng bậc"
+          - "Giải thích vì sao kênh ưu tiên bất động sản gắn với đất hơn chung cư"
+        evidence:
+          - { ref: "tBd3go8dY_0 @ 38:12", level: A, note: "xếp hạng: tiết kiệm → vàng → bất động sản gắn đất → cổ phiếu" }
+          - { ref: "tBd3go8dY_0 @ 39:24", level: A, note: "cổ phiếu là công cụ 'ai cũng đầu tư được', nhưng bị dùng như sòng bạc" }
+          - { ref: "H8Qkm7u29pw @ 02:25", level: B, note: "giữ ~60% tài sản ở phần bền vững; bất động sản giảm ~30% một chu kỳ vẫn chịu được" }
+          - { ref: "LCZusFYcxCs @ 07:13", level: C, note: "ví dụ sản phẩm quy đổi vàng sang bất động sản" }
+        case_study: "Phân bổ 70% bất động sản / 30% BTC — một câu hỏi thật của người xem và cách kênh phản hồi (yBkSDSHwgo8 @ 07:14)"
+        visuals:
+          - { id: ch04_fig1, type: flowchart, desc: "Bậc thang bốn lớp tài sản, kèm tính thanh khoản và biến động của từng bậc" }
+        counterpoint: "Thứ tự này gắn với bối cảnh Việt Nam một giai đoạn cụ thể; không có kiểm định cho giai đoạn khác hay thị trường khác"
+
+  - id: part2
+    title: "Phần II — Vàng: lớp tài sản trung tâm của kênh"
+    chapters:
+
+      - id: ch05
+        title: "Vì sao vàng: từ bản vị vàng đến phi đô la hoá"
+        learning_objectives:
+          - "Kể lại mạch: bản vị vàng → petrodollar → ngân hàng trung ương gom vàng trở lại"
+          - "Nêu được ba trụ đỡ quyền lực của đồng đô la theo cách kênh trình bày"
+        evidence:
+          - { ref: "VN0wisIHoOs @ 00:00", level: A, note: "ba nền tảng của đồng đô la: dầu, trái phiếu chính phủ Mỹ, hệ thống tài chính" }
+          - { ref: "PY2JIPkdwrE @ 03:37", level: B, note: "cơ chế neo: thế giới neo vào đô la, đô la từng neo vào vàng" }
+          - { ref: "iG3qhwENmrw @ 05:53", level: A, note: "tịch thu dự trữ của Nga → ngân hàng trung ương bán đô mua vàng; quỹ ETF vàng" }
+          - { ref: "BMln3QfjX5k @ 08:24", level: A, note: "vàng chiếm hơn 20% dự trữ ngân hàng trung ương, cao nhất từ 1990" }
+          - { ref: "e4u7fsgzgtc @ 02:25", level: C, note: "diễn giải địa chính trị — quan điểm, không phải dữ kiện kiểm chứng được" }
+        case_study: "Vì sao một quyết định tịch thu tài sản lại đẩy giá vàng lên nhiều năm sau"
+        visuals:
+          - { id: ch05_fig1, type: timeline, desc: "Dòng thời gian: Bretton Woods → 1971 bỏ bản vị vàng → petrodollar → 2022 tịch thu dự trữ Nga → gom vàng" }
+        counterpoint: "Mạch kể này chọn lọc sự kiện ủng hộ kết luận; thiếu các giai đoạn vàng đi ngang hoặc giảm dài hạn"
+
+      - id: ch06
+        title: "Cơ học thị trường vàng: ounce, lot, phí và sàn giá"
+        learning_objectives:
+          - "Quy đổi được đơn vị: 1 lot = 100 ounce, 0,01 lot = 1 ounce, phí ~20 cent / 0,01 lot"
+          - "Tính được lãi lỗ danh nghĩa của một lệnh vàng tài khoản"
+          - "Giải thích chi phí sản xuất một ounce vàng đóng vai trò 'sàn mềm' của giá như thế nào"
+        evidence:
+          - { ref: "1roEnhMUyz8 @ 11:55", level: A, note: "quy đổi lot/ounce và phí giao dịch 20 cent cho 0,01 lot" }
+          - { ref: "ZtX93u3RI3k @ 08:24", level: A, note: "chi phí sản xuất một ounce vàng; nhà đầu tư lớn mua cả cổ phiếu khai thác vàng" }
+          - { ref: "BxHSs1Ut1d8 @ 07:11", level: B, note: "vàng vật chất và vàng tài khoản dưới góc nhìn chính sách" }
+        case_study: "Một lệnh 0,01 lot: phí, biên độ và điểm hoà vốn"
+        visuals:
+          - { id: ch06_fig1, type: table, desc: "Bảng quy đổi lot - ounce - giá trị một bước giá - phí" }
+          - { id: ch06_fig2, type: chart, desc: "Biểu đồ mô phỏng: dải chi phí sản xuất nằm dưới đường giá vàng" }
+        counterpoint: "Chi phí sản xuất chỉ là sàn trong dài hạn; giá có thể nằm dưới chi phí của nhóm mỏ yếu khá lâu"
+
+      - id: ch07
+        title: "Sóng vàng và cổ phiếu khai thác vàng chạy lệch pha"
+        learning_objectives:
+          - "Mô tả được quan hệ lệch pha: sóng vàng chạy trước, cổ phiếu khai thác chạy sau"
+          - "Nêu điều kiện để biên lợi nhuận mỏ vàng nở ra khi giá vàng tăng"
+        evidence:
+          - { ref: "ZtX93u3RI3k @ 08:24", level: A, note: "sóng vàng chạy trước, sóng cổ phiếu khai thác chạy sau" }
+          - { ref: "iG3qhwENmrw @ 05:53", level: B, note: "dòng tiền ETF vàng như một nguồn cầu riêng" }
+        case_study: "Giá vàng lên vùng cao kích thích doanh nghiệp khai thác mở rộng sản lượng"
+        visuals:
+          - { id: ch07_fig1, type: chart, desc: "Biểu đồ mô phỏng hai đường lệch pha: giá vàng và chỉ số cổ phiếu khai thác" }
+        counterpoint: "Lệch pha không phải quy luật; cổ phiếu mỏ còn chịu rủi ro vận hành, nợ và pha loãng"
+
+  - id: part3
+    title: "Phần III — Chứng khoán Việt Nam"
+    chapters:
+
+      - id: ch08
+        title: "Dòng tiền quyết định chỉ số"
+        learning_objectives:
+          - "Giải thích vì sao thị trường có thể tăng ngay cả khi lạm phát cao, nếu dòng tiền đủ lớn"
+          - "Nhận ra vai trò dẫn dắt của chứng khoán Mỹ với chứng khoán Việt Nam"
+        evidence:
+          - { ref: "x6mbC3xpIWs @ 00:00", level: A, note: "dòng tiền lớn vẫn đẩy thị trường dù Fed không giảm lãi suất" }
+          - { ref: "xCFMa7E4cio @ 00:01", level: B, note: "nhóm AI dẫn sóng chứng khoán Mỹ, lan sang các thị trường liên quan" }
+          - { ref: "2LhqjCMfIiQ @ 02:22", level: C, note: "dự báo xu thế tăng và 'cơ hội cho người lỡ tàu' — dự báo theo thời điểm" }
+        case_study: "Một tuần chỉ số đi ngang: phiên tăng, phiên giảm, kết tuần không đổi — đọc thế nào"
+        visuals:
+          - { id: ch08_fig1, type: flowchart, desc: "Sơ đồ dẫn truyền: Fed & dòng tiền toàn cầu → chứng khoán Mỹ → chứng khoán VN" }
+        counterpoint: "'Dòng tiền lớn' được dùng như lời giải thích sau sự kiện, hiếm khi đo bằng chỉ tiêu cụ thể trong video"
+
+      - id: ch09
+        title: "Hỗ trợ và kháng cự: đọc theo thứ tự"
+        learning_objectives:
+          - "Áp dụng quy tắc tuần tự: vượt kháng cự 1 thì hướng tới kháng cự 2; thủng hỗ trợ 1 thì hướng tới hỗ trợ 2"
+          - "Giải thích hiện tượng kháng cự cũ trở thành hỗ trợ sau khi bị vượt qua"
+          - "Phân biệt ba loại ngưỡng: ngưỡng số chẵn, đỉnh/đáy cũ, và đường trung bình động (MA 20/50/200)"
+        evidence:
+          - { ref: "wdpenmxjQxQ @ 02:23", level: A, note: "quy tắc tuần tự kháng cự 1 → kháng cự 2, hỗ trợ 1 → hỗ trợ 2" }
+          - { ref: "57YGeGHTFc0 @ 41:59", level: A, note: "kháng cự bị vượt trở thành hỗ trợ; ví dụ 2016 và Covid" }
+          - { ref: "Lp_NmwWzpWs @ 03:35", level: A, note: "MA 50 và MA 200 ngày làm kháng cự động; ngưỡng số chẵn 1.800" }
+          - { ref: "DyBOL2e0Bw0 @ 08:23", level: A, note: "vùng hỗ trợ mạnh đỡ nhịp rơi, nhưng tin xấu vĩ mô có thể xuyên thủng" }
+        case_study: "VN-Index tại 1.800: cùng lúc gặp ngưỡng số chẵn và MA 50 ngày"
+        visuals:
+          - { id: ch09_fig1, type: chart, desc: "Biểu đồ nến mô phỏng: S1/S2/R1/R2, điểm đảo vai trò, MA 20/50/200" }
+          - { id: ch09_fig2, type: flowchart, desc: "Cây quyết định: giá chạm ngưỡng → vượt hay bật → ngưỡng mục tiêu kế tiếp" }
+        counterpoint: "Chính kênh cũng nói không khẳng định được điều gì chắc chắn; ngưỡng chỉ là 'sự đỡ', và việc vẽ ngưỡng mang tính chủ quan"
+
+      - id: ch10
+        title: "Nhịp chốt lời và chuyện 'lỡ tàu'"
+        learning_objectives:
+          - "Nhận diện dấu hiệu chốt lời trên đồ thị tuần/ngày theo cách kênh mô tả"
+          - "Hiểu lập luận coi nhịp điều chỉnh là cơ hội cho người chưa mua, và giới hạn của lập luận đó"
+        evidence:
+          - { ref: "oIJj23I8FWM @ 00:00", level: A, note: "nến chốt lời cuối tuần sau nhịp tăng; khả năng lùi về test hỗ trợ rồi tăng tiếp" }
+          - { ref: "7CY_u78YVFs @ 02:23", level: B, note: "điều chỉnh về MA 20 ngày là diễn biến bình thường" }
+          - { ref: "XInu4Q35OhU @ 08:18", level: B, note: "dòng tiền luân chuyển từ nhóm tăng mạnh sang nhóm chưa tăng" }
+        case_study: "Chuỗi 'đầu tuần tăng, cuối tuần giảm' lặp lại nhiều tuần"
+        visuals:
+          - { id: ch10_fig1, type: chart, desc: "Biểu đồ mô phỏng: nhịp tăng → nến chốt lời → test MA 20 → tăng tiếp" }
+        counterpoint: "'Điều chỉnh là cơ hội mua' chỉ đúng khi xu thế chưa gãy; không có tiêu chí định lượng để biết lúc nào xu thế đã gãy"
+
+  - id: part3b
+    title: "Phần IV — Đọc sức mạnh xu hướng (phần mạnh nhất của kênh)"
+    note: >
+      Phần này dựng chủ yếu từ nhóm video giảng bài có sức hút cao nhất toàn kênh, đặc biệt
+      57YGeGHTFc0 (493.185 view, 3,5% engagement) và MX_irxb1hU4. Đây là nơi tác giả giảng
+      mạch lạc nhất và cũng là nơi khán giả đón nhận mạnh nhất.
+    chapters:
+
+      - id: ch11
+        title: "MACD: đọc sức mạnh trước khi đọc hướng đi"
+        target_words: 1500
+        learning_objectives:
+          - "Hiểu MACD histogram là hiệu của hai đường MACD, và vì sao đỉnh histogram thấp dần là dấu hiệu suy yếu"
+          - "Phát hiện suy yếu sớm hơn thời điểm hai đường cắt nhau, thay vì chờ tín hiệu cắt"
+          - "Đọc MACD trên hai khung thời gian (tuần và ngày) để giải thích hiện tượng đầu tuần tăng cuối tuần giảm"
+        evidence:
+          - { ref: "vfjegxHDOwI @ 06:00", level: A, note: "định nghĩa histogram = đường xanh trừ đường đỏ; histogram tạo đỉnh rồi đi xuống nghĩa là sức mạnh đã giảm, chưa cần chờ hai đường cắt nhau" }
+          - { ref: "57YGeGHTFc0 @ 08:24", level: A, note: "MACD là tín hiệu đầu tiên trong chuỗi tín hiệu nhận diện vùng phân phối" }
+          - { ref: "MX_irxb1hU4 @ 04:45", level: A, note: "ba yếu tố để bán: histogram đỉnh sau thấp hơn đỉnh trước, hai đường cắt xuống, MACD ở vùng quá mua" }
+          - { ref: "MPPLrB4uACg @ 02:25", level: A, note: "MACD khung ngày dương nhưng khung tuần còn âm → sức mạnh ngắn hạn mạnh, trung hạn còn yếu" }
+        case_study: "Vàng với MACD ngày dương, MACD tuần âm và kháng cự MA 20 tuần cùng lúc"
+        visuals:
+          - { id: ch11_fig1, type: chart, desc: "Biểu đồ mô phỏng: giá tạo đỉnh cao hơn trong khi histogram tạo đỉnh thấp dần" }
+          - { id: ch11_fig2, type: flowchart, desc: "Thứ tự đọc: histogram suy yếu → hai đường cắt → vùng quá mua" }
+        counterpoint: "MACD là chỉ báo trễ dựng từ chính giá quá khứ; trong thị trường đi ngang nó đổi tín hiệu liên tục. Đỉnh histogram thấp dần cũng xuất hiện trong nhiều nhịp nghỉ giữa xu hướng tăng rồi tăng tiếp"
+
+      - id: ch12
+        title: "Phân kỳ và vùng phân phối: khi tổ chức bán cho nhỏ lẻ"
+        target_words: 1500
+        learning_objectives:
+          - "Nhận ra phân kỳ giảm: giá tạo đỉnh sau cao hơn nhưng RSI tạo đỉnh sau thấp hơn"
+          - "Mô tả cơ chế phân phối: tổ chức bán dần ở vùng đỉnh trong khi nhỏ lẻ hưng phấn mua vào"
+          - "Gom nhiều tín hiệu thành một checklist bán thay vì dựa vào một tín hiệu đơn lẻ"
+        evidence:
+          - { ref: "57YGeGHTFc0 @ 08:24", level: A, note: "tổ chức bán ở vùng trên trong khi nhỏ lẻ ít kinh nghiệm hưng phấn mua trên đỉnh; cần hàng loạt tín hiệu để xác định vùng này" }
+          - { ref: "MX_irxb1hU4 @ 04:45", level: A, note: "phân kỳ RSI: giá đỉnh sau cao hơn, RSI đỉnh sau thấp hơn — gọi là tín hiệu đảo chiều kinh điển; nên bán khi mới cắt, bán muộn thì trễ" }
+          - { ref: "vfjegxHDOwI @ 06:00", level: A, note: "cùng khung phân tích, video khác — cho thấy đây là bài giảng lặp lại có chủ đích, không phải nhận định nhất thời" }
+          - { ref: "engagement_map", level: A, note: "RSI 29.079 view/video, phân kỳ 26.001 — gần gấp ba trung bình kênh" }
+        case_study: "Một đỉnh cổ phiếu hội đủ bốn tín hiệu: histogram yếu, hai đường cắt, quá mua, phân kỳ RSI"
+        visuals:
+          - { id: ch12_fig1, type: chart, desc: "Biểu đồ mô phỏng phân kỳ giảm: giá và RSI đi ngược chiều ở hai đỉnh liên tiếp" }
+          - { id: ch12_fig2, type: table, desc: "Checklist bán: từng tín hiệu, điều kiện kích hoạt, mức độ tin cậy" }
+        counterpoint: "Phân kỳ có thể kéo dài rất lâu trước khi giá đảo chiều, và nhiều phân kỳ không dẫn tới đảo chiều nào; bán sớm theo phân kỳ trong xu hướng tăng mạnh là lỗi phổ biến. Khung 'tổ chức bán cho nhỏ lẻ' cũng không kiểm chứng được từ biểu đồ, vì biểu đồ không cho biết ai mua ai bán"
+
+  - id: part4
+    title: "Phần V — Vào lệnh, giữ lệnh và kỷ luật"
+    chapters:
+
+      - id: ch13
+        title: "Ba trụ cột: kiến thức, quản trị rủi ro, quản trị cảm xúc"
+        learning_objectives:
+          - "Phát biểu được khung ba thành tố mà kênh coi là điều kiện cần để tồn tại trên thị trường"
+          - "Nhận ra mô-típ 'mua đỉnh bán đáy' và vì sao nó lặp lại"
+        evidence:
+          - { ref: "LSwZLrBB36U @ 05:57", level: A, note: "ba thành tố: kiến thức + quản trị rủi ro + quản trị cảm xúc; thiếu cả ba thì chỉ mất tiền" }
+          - { ref: "LSwZLrBB36U @ 05:57", level: C, note: "dẫn thống kê '90% nhà đầu tư nhỏ lẻ mất tiền' — không kèm nguồn" }
+          - { ref: "mining/concept_totals.csv", level: A, note: "FUD/hoảng loạn ở 126 video, kiên nhẫn/chờ điểm vào ở 124 video" }
+          - { ref: "bJ82fJ0kl54 @ 05:59", level: A, note: "thang đo hoảng loạn bằng VIX: 30-40 là hoảng loạn, 40-60 là khủng hoảng" }
+          - { ref: "7z4Meze94qQ @ 00:00", level: A, note: "mô-típ nhà đầu tư nhỏ lẻ mua đỉnh rồi bán tháo khi giá giảm, trong khi tổ chức mua vào" }
+          - { ref: "y47EV5f1gSE @ 00:00", level: A, note: "trước phiên công bố lãi suất của Fed: 'đi nhẹ nói khẽ', giao dịch ít, chờ kết quả" }
+        case_study: "Vàng trang sức Trung Quốc giảm gần 30%: đám đông bán tháo, tổ chức âm thầm mua (7z4Meze94qQ @ 00:00)"
+        visuals:
+          - { id: ch13_fig1, type: flowchart, desc: "Ba trụ cột và hậu quả khi thiếu từng trụ" }
+          - { id: ch13_fig2, type: chart, desc: "Thang VIX mô phỏng với các dải bình thường / hoảng loạn / khủng hoảng" }
+        counterpoint: "Con số '90% thua lỗ' được dẫn lại không nguồn; khung ba trụ cột đúng nhưng chung chung, không nói rõ đo lường thế nào"
+
+      - id: ch14
+        title: "Vào lệnh có checklist: chờ xác nhận thay vì mua đuổi"
+        learning_objectives:
+          - "Áp dụng nguyên tắc chờ tín hiệu xác nhận khi cấu trúc gần và cấu trúc xa mâu thuẫn nhau"
+          - "Giải ngân từng phần thay vì vào một lần, và hiểu vì sao 'không mua đuổi'"
+        evidence:
+          - { ref: "fORoiADQ1II @ 21:30", level: A, note: "bước 4 trong quy trình: chờ tín hiệu xác nhận; cấu trúc gần/xa mâu thuẫn thì chưa vào; cần checklist mua/bán" }
+          - { ref: "zgzehy1nNQM @ 03:32", level: A, note: "giải ngân ít, chậm, không mua đuổi; tách nhóm tiềm năng và nhóm rủi ro cao" }
+          - { ref: "LSwZLrBB36U @ 02:23", level: B, note: "giải ngân theo bậc 50% rồi 100%, trung bình giá quanh MA 200 ngày" }
+        case_study: "Giải ngân hai bậc quanh vùng MA 200 ngày"
+        visuals:
+          - { id: ch14_fig1, type: flowchart, desc: "Checklist vào lệnh: bối cảnh vĩ mô → cấu trúc xa → cấu trúc gần → tín hiệu xác nhận → giải ngân từng phần" }
+        counterpoint: "Checklist được nói 'chấm phá', không có tiêu chí định lượng cho 'tín hiệu xác nhận'; người học khó lặp lại giống nhau"
+
+      - id: ch15
+        title: "Giữ lệnh: stop loss, nâng stop và chốt lời từng phần"
+        learning_objectives:
+          - "Đặt được stop loss dựa trên vùng kỹ thuật thay vì theo cảm tính"
+          - "Thực hiện chốt lời từng phần (TP1, TP2) và hiểu vì sao phải chia lệnh nhỏ mới làm được"
+          - "Dùng việc nâng dần stop loss để bảo vệ lợi nhuận khi muốn giữ trọn con sóng"
+          - "Phân biệt 'bán để chốt lời' với 'bán để quản trị rủi ro'"
+        evidence:
+          - { ref: "1roEnhMUyz8 @ 25:02", level: A, note: "ví dụ cụ thể: stop tại 2370, mục tiêu đối xứng, lỗ 5 đô đổi lấy lãi 5 đô; đặt stop dưới vùng kỹ thuật, chú ý ngưỡng số tròn" }
+          - { ref: "fORoiADQ1II @ 25:05", level: A, note: "hai kiểu chốt lời: đặt đích sẵn, hoặc nâng dần stop loss để giữ trọn sóng — trailing stop về bản chất, dù kênh không dùng thuật ngữ đó" }
+          - { ref: "1roEnhMUyz8 @ 26:13", level: A, note: "chốt từng phần TP1 ~30%; phải tách thành nhiều lệnh nhỏ mới chốt từng phần được" }
+          - { ref: "yhxNymClkbk @ 02:25", level: A, note: "thoát để quản trị rủi ro khi thủng MA 20 tuần và MA 10 tuần cắt xuống — phân biệt rõ với chốt lời" }
+          - { ref: "Z8gpAOPnEx8 @ 01:12", level: B, note: "lập luận so sánh: có stop loss nên mỗi lần sai chỉ mất vài phần trăm" }
+        case_study: "Một lệnh vàng 0,02 lot: đặt stop, chốt TP1, nâng stop cho phần còn lại"
+        visuals:
+          - { id: ch15_fig1, type: flowchart, desc: "Vòng đời một lệnh: vào → stop ban đầu → TP1 → nâng stop → TP2 → thoát theo MA" }
+          - { id: ch15_fig2, type: chart, desc: "Biểu đồ nến mô phỏng: stop ban đầu dưới hỗ trợ, các bước nâng stop theo nhịp tăng" }
+        counterpoint: "Ví dụ dùng tỷ lệ lãi/lỗ 1:1 — mức này đòi tỷ lệ thắng trên 50% mới có lãi sau phí; kênh không nêu công thức rủi ro tối đa mỗi lệnh theo % tài khoản"
+
+      - id: ch16
+        title: "Tích sản: mua dần và giữ lâu, khác hẳn lướt sóng"
+        target_words: 1400
+        learning_objectives:
+          - "Phân biệt tích sản với đầu cơ, và vì sao cùng một tài sản lại cần hai cách hành xử khác nhau"
+          - "Dùng nhịp giảm hoảng loạn để mua dần, thay vì chờ 'đáy'"
+          - "Hiểu vì sao giữ sẵn tiền mặt là một phần của kế hoạch chứ không phải đứng ngoài"
+        evidence:
+          - { ref: "Dk0CLZXlVhw @ 03:35", level: A, note: "tích sản vàng vật chất: lợi dụng phiên giảm mua dần, giữ nhiều năm; nói rõ không dành cho người lướt sóng" }
+          - { ref: "7z4Meze94qQ @ 00:00", level: A, note: "khi đám đông bán tháo thì tổ chức mua vào — nền tảng của việc mua dần khi giảm" }
+          - { ref: "425Vrxe4-hc @ 04:50", level: A, note: "kiên nhẫn kiểu Buffett: chuẩn bị sẵn lượng tiền mặt lớn trước khủng hoảng; chấp nhận cắt lỗ nhỏ để dùng tiền việc khác" }
+          - { ref: "AuugiJo9xps @ 06:01", level: B, note: "phải có kế hoạch và tiền mặt sẵn thì mới mua được lúc khủng hoảng" }
+          - { ref: "7CY_u78YVFs @ 02:23", level: B, note: "cổ phiếu tích sản: điều chỉnh về MA 20 ngày là chuyện bình thường, người đã có thì cứ giữ" }
+        case_study: "Vàng vật chất trong nhịp giảm mạnh: người tích sản mua dần, người lướt sóng cắt lỗ"
+        visuals:
+          - { id: ch16_fig1, type: table, desc: "Bảng đối chiếu tích sản và lướt sóng: khung thời gian, phản ứng khi giảm, công cụ, rủi ro chính" }
+        counterpoint: "Mua dần khi giảm chỉ an toàn nếu tài sản còn giá trị dài hạn và người mua còn tiền; lập luận này không áp dụng cho tài sản có thể về 0"
+
+      - id: ch17
+        title: "Giới hạn của chính phương pháp này"
+        learning_objectives:
+          - "Liệt kê được những chỗ hệ thống này không trả lời: % rủi ro mỗi lệnh, kiểm định thống kê, điều kiện thị trường đi ngang dài"
+          - "Đọc một tuyên bố về tỷ lệ dự báo đúng với đúng mức tin cậy của nó"
+          - "Nhận ra khi nào nội dung chuyển từ phân tích sang mời tham gia dịch vụ"
+        evidence:
+          - { ref: "synthesis/adversarial_review.md", level: A, note: "tổng hợp từ Pha 7" }
+          - { ref: "mining/concept_totals.csv", level: A, note: "position_size chỉ 16 lần/14 video; không có khái niệm risk_reward chuẩn hoá; backtest 80 lần/66 video nhưng không kèm dữ liệu công bố" }
+          - { ref: "l-CxJodmqVQ @ 06:03", level: C, note: "tự nêu xác suất đúng 80-85% và 'win rate 90%' do nhà đầu tư nói, ngay trước lời mời tham gia cộng đồng" }
+          - { ref: "WVJFTuw-gOQ @ 04:46", level: C, note: "tự đánh giá độ chính xác dự báo trên 80-85%" }
+          - { ref: "1WVoBPbEo8g @ 09:32", level: C, note: "dự báo chỉ số mục tiêu cuối năm — dự báo theo thời điểm, không phải phương pháp" }
+        case_study: "Một tuyên bố 'win rate 90%' và những dữ liệu cần có để kiểm chứng nó"
+        visuals:
+          - { id: ch17_fig1, type: table, desc: "Bảng: câu hỏi quản trị rủi ro — kênh có trả lời không — mức bằng chứng" }
+        counterpoint: "Đây chính là chương phản biện; không cần counterpoint riêng"
+
+back_matter:
+  - TRACEABILITY.md
+  - DISCLAIMER.md
+  - index_glossary.md
+  - RED_FLAGS.md
+
+quality_gates:
+  - "Mỗi chương có ít nhất một bằng chứng mức A"
+  - "Mỗi chương có mục phản biện riêng, trừ ch15"
+  - "Không trích nguyên văn quá 25 từ"
+  - "Mọi con số đều kèm [video_id @ mm:ss], nếu không thì đánh dấu [CẦN KIỂM CHỨNG]"
+  - "Hình minh hoạ kỹ thuật đều là mô phỏng, ghi rõ trong chú thích"
