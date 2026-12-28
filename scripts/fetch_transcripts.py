@@ -133,6 +133,7 @@ def main():
     ap.add_argument("--force", action="store_true", help="fetch lại cả những video đã có file transcript")
     ap.add_argument("--retries", type=int, default=3, help="số lần thử lại khi gặp lỗi proxy/kết nối tạm thời")
     ap.add_argument("--retry-wait", type=float, default=2.0, help="giây chờ giữa các lần thử lại")
+    ap.add_argument("--exclude-tabs", default="", help="bỏ qua video thuộc các tab này, vd: streams hoặc streams,shorts")
     args = ap.parse_args()
 
     out_dir = Path(args.out_dir)
@@ -140,6 +141,13 @@ def main():
 
     with open(args.videos_csv, encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
+
+    exclude_tabs = {t.strip() for t in args.exclude_tabs.split(",") if t.strip()}
+    if exclude_tabs:
+        before = len(rows)
+        rows = [r for r in rows if r.get("source_tab") not in exclude_tabs]
+        print(f"[filter] excluded {before - len(rows)} video(s) in tabs {sorted(exclude_tabs)}", file=sys.stderr)
+
     if args.limit:
         rows = rows[: args.limit]
 
