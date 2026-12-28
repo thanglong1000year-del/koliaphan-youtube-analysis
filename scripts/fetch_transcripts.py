@@ -43,13 +43,45 @@ def build_api():
     return YouTubeTranscriptApi()
 
 
-def fetch_one(api: YouTubeTranscriptApi, video_id: str, langs: str, out_dir: Path, force: bool):
+PROXY_RETRYABLE_TYPES = ("ProxyError", "ConnectionError", "Timeout", "ConnectTimeout", "ReadTimeout")
+
+
+def _is_retryable(e: Exception) -> bool:
+    return type(e).__name__ in PROXY_RETRYABLE_TYPES
+
+
+def _list_with_retry(api: YouTubeTranscriptApi, video_id: str, retries: int, retry_wait: float):
+    for attempt in range(1, retries + 2):
+        try:
+            return api.list(video_id)
+        except Exception as e:
+            if IP_BLOCKED_MARKER in str(e).lower() or not _is_retryable(e) or attempt == retries + 1:
+                raise
+            print(f"[retry] {video_id}: {type(e).__name__} on list() (attempt {attempt}/{retries}), retrying...",
+                  file=sys.stderr)
+            time.sleep(retry_wait)
+
+
+def _fetch_with_retry(transcript, video_id: str, retries: int, retry_wait: float):
+    for attempt in range(1, retries + 2):
+        try:
+            return transcript.fetch()
+        except Exception as e:
+            if IP_BLOCKED_MARKER in str(e).lower() or not _is_retryable(e) or attempt == retries + 1:
+                raise
+            print(f"[retry] {video_id}: {type(e).__name__} on fetch() (attempt {attempt}/{retries}), retrying...",
+                  file=sys.stderr)
+            time.sleep(retry_wait)
+
+
+def fetch_one(api: YouTubeTranscriptApi, video_id: str, langs: str, out_dir: Path, force: bool,
+              retries: int = 3, retry_wait: float = 2.0):
     if not force and (out_dir / f"{video_id}.json").exists():
         return "skip"
 
     lang_list = [l.strip() for l in langs.split(",") if l.strip()]
     try:
-        transcript_list = api.list(video_id)
+        transcript_list = _list_with_retry(api, video_id, retries, retry_wait)
     except Exception as e:
         if IP_BLOCKED_MARKER in str(e).lower():
             raise
@@ -72,7 +104,7 @@ def fetch_one(api: YouTubeTranscriptApi, video_id: str, langs: str, out_dir: Pat
         return "gap"
 
     try:
-        fetched = chosen.fetch()
+        fetched = _fetch_with_retry(chosen, video_id, retries, retry_wait)
     except Exception as e:
         if IP_BLOCKED_MARKER in str(e).lower():
             raise
@@ -99,6 +131,8 @@ def main():
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--sleep", type=float, default=2.0, help="giây nghỉ giữa các video, để tránh bị YouTube chặn IP")
     ap.add_argument("--force", action="store_true", help="fetch lại cả những video đã có file transcript")
+    ap.add_argument("--retries", type=int, default=3, help="số lần thử lại khi gặp lỗi proxy/kết nối tạm thời")
+    ap.add_argument("--retry-wait", type=float, default=2.0, help="giây chờ giữa các lần thử lại")
     args = ap.parse_args()
 
     out_dir = Path(args.out_dir)
@@ -126,7 +160,8 @@ def main():
         for i, row in enumerate(rows, 1):
             video_id = row["video_id"]
             try:
-                status = fetch_one(api, video_id, args.langs, out_dir, args.force)
+                status = fetch_one(api, video_id, args.langs, out_dir, args.force,
+                                    retries=args.retries, retry_wait=args.retry_wait)
             except Exception as e:
                 print(f"[abort] {video_id}: YouTube is blocking this IP for transcripts ({e}). "
                       f"Stopping early at {i-1}/{len(rows)} instead of burning through the rest as gaps.",
