@@ -19,6 +19,7 @@ def main():
     ap.add_argument("--comments-dir", default="comments")
     ap.add_argument("--gaps-csv", default="logs/gaps.csv")
     ap.add_argument("--out", default="checkdata_report.md")
+    ap.add_argument("--channel-name", default="Kolia Phan")
     args = ap.parse_args()
 
     videos_path = Path(args.videos_csv)
@@ -85,7 +86,7 @@ def main():
         return f"{(n / d * 100):.1f}%" if d else "n/a"
 
     lines = [
-        "# Báo cáo độ phủ dữ liệu — Kolia Phan",
+        f"# Báo cáo độ phủ dữ liệu — {args.channel_name}",
         "",
         f"_Tạo lúc: {datetime.now(timezone.utc).isoformat(timespec='seconds')}Z_",
         "",

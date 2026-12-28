@@ -1,7 +1,15 @@
 # koliaphan-youtube-analysis
 
-Hạ tầng thu thập và xử lý dữ liệu khảo sát kênh YouTube **Kolia Phan** (@koliaphan),
-chủ đề đầu tư tài chính (~110K sub, ~1.3K video), phục vụ quy trình phân tích 8 pha.
+Hạ tầng thu thập và xử lý dữ liệu khảo sát kênh YouTube, dùng chung cho nhiều kênh
+(hiện tại: **Kolia Phan** @koliaphan, và **Blockchain Dream** @AndyBlockChainDream),
+phục vụ quy trình phân tích 8 pha. Các script trong `scripts/` không gắn cứng vào
+một kênh cụ thể — mỗi kênh dùng một thư mục dữ liệu riêng trên PC của Son Trinh
+(vd `D:\Claude Projec\kolianphan_youtube`, `D:\Claude Projec\blockchaindream_youtube`),
+mỗi thư mục là một bản clone riêng của repo này, dữ liệu thu thập (metadata/,
+transcripts/, comments/, logs/, checkdata_report.md) chỉ lưu local, không commit lên
+GitHub (xem `.gitignore`-style quy ước: chỉ các file `.gitkeep`/placeholder được track).
+Hồ sơ riêng từng kênh: `config/channel_profile.md` (Kolia Phan),
+`config/channel_profile_blockchaindream.md` (Blockchain Dream).
 
 Giai đoạn hiện tại (Pha 0-1): chỉ thu thập dữ liệu thô, chưa chạy phân tích LLM sâu.
 
@@ -44,7 +52,7 @@ python scripts/fetch_transcripts.py metadata/videos.csv --out-dir transcripts --
 python scripts/fetch_comments.py metadata/videos.csv --out-dir comments
 
 # Pha 1: báo cáo độ phủ dữ liệu
-python scripts/generate_checkdata_report.py --out checkdata_report.md
+python scripts/generate_checkdata_report.py --out checkdata_report.md --channel-name "Kolia Phan"
 ```
 
 Với kênh ~1.300 video, chạy thử trên mẫu nhỏ trước bằng `--limit 20` ở
