@@ -163,6 +163,35 @@ def cmd_digest(args):
     print("\n".join(summary))
 
 
+def cmd_videos(args):
+    """Trích sâu từng video: ưu tiên các khối ~60s có chứa từ khoá, rồi lấp đầy tới giới hạn ký tự."""
+    titles = {}
+    meta = Path(args.metadata)
+    if meta.exists():
+        with meta.open(encoding="utf-8-sig", newline="") as f:
+            titles = {r["video_id"]: r.get("title", "") for r in csv.DictReader(f)}
+    pattern = re.compile(args.terms, re.IGNORECASE) if args.terms else None
+    out = []
+    for vid in [v.strip() for v in args.ids.split(",") if v.strip()]:
+        segs, source = load_transcript(Path(args.transcripts) / f"{vid}.json")
+        if not segs:
+            out.append(f"### {vid} — (không có transcript)\n")
+            continue
+        units = build_units(segs, args.window, 6.0)
+        hits = [i for i, u in enumerate(units) if pattern and pattern.search(u["text"])]
+        chosen, size = set(), 0
+        for i in hits + [i for i in range(len(units)) if i not in hits]:
+            if size + len(units[i]["text"]) > args.chars and chosen:
+                break
+            chosen.add(i)
+            size += len(units[i]["text"])
+        body = "\n".join(f"[{hhmmss(units[i]['start'])}] {units[i]['text']}" for i in sorted(chosen))
+        out.append(f"### {vid} — {titles.get(vid, '')} ({source})\n\n{body}\n")
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out).write_text("\n".join(out), encoding="utf-8")
+    print(f"Đã ghi {args.out} ({Path(args.out).stat().st_size / 1024:.0f} KB)")
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -177,8 +206,16 @@ def main():
     d.add_argument("--top", type=int, default=8)
     d.add_argument("--chars", type=int, default=3500)
     d.add_argument("--window", type=float, default=60.0)
+    v = sub.add_parser("videos")
+    v.add_argument("--ids", required=True, help="video_id, phân tách bằng dấu phẩy")
+    v.add_argument("--terms", default="", help="regex từ khoá ưu tiên")
+    v.add_argument("--metadata", default="metadata/videos.csv")
+    v.add_argument("--transcripts", default="transcripts")
+    v.add_argument("--out", default="mining/playlist_digest/deep.md")
+    v.add_argument("--chars", type=int, default=5000)
+    v.add_argument("--window", type=float, default=60.0)
     args = ap.parse_args()
-    cmd_map(args) if args.cmd == "map" else cmd_digest(args)
+    {"map": cmd_map, "digest": cmd_digest, "videos": cmd_videos}[args.cmd](args)
 
 
 if __name__ == "__main__":
