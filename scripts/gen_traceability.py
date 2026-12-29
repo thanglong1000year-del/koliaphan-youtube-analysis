@@ -15,7 +15,16 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-REF = re.compile(r'\[([A-Za-z0-9_-]{6,15}) @ (\d{1,2}:\d{2}(?::\d{2})?)\]')
+REF_GROUP = re.compile(r'\[([^\[\]]*?@[^\[\]]*?)\]')
+REF_ITEM = re.compile(r'([A-Za-z0-9_-]{6,15}) @ (\d{1,2}:\d{2}(?::\d{2})?)')
+
+
+def find_refs(text):
+    """Rút mọi cặp (video_id, mm:ss), kể cả trong cụm nhiều nguồn [a @ 01:00; b @ 02:00]."""
+    out = []
+    for g in REF_GROUP.findall(text):
+        out.extend(REF_ITEM.findall(g))
+    return out
 CHAPTER_TITLE = re.compile(r'^#\s+(.+)$', re.M)
 
 
@@ -45,7 +54,7 @@ def main():
         title = m.group(1) if m else path.stem
         short = title.split(':')[0].strip()
         words = len(text.split())
-        refs = REF.findall(text)
+        refs = find_refs(text)
 
         rows.append((path.stem, short, words, len(refs), len(set(r[0] for r in refs))))
         for vid, ts in refs:
@@ -65,12 +74,12 @@ def main():
            'theo chiều ngược lại: từ video gốc tới các chương đã dùng nó.', '',
            f'Tổng cộng: **{sum(len(v) for v in by_video.values())} tham chiếu** tới '
            f'**{len(by_video)} video** khác nhau.', '',
-           '| Video | Tiêu đề | Được dùng ở |', '|---|---|---|']
+           '| Video | Tên rút gọn | Được dùng ở |', '|---|---|---|']
 
     for vid in sorted(by_video, key=lambda v: -len(by_video[v])):
         uses = by_video[vid]
         where = '; '.join(f'{c} @ {t}' for c, t in sorted(set(uses)))
-        out.append(f'| `{vid}` | {titles.get(vid, "")[:60]} | {where} |')
+        out.append(f'| `{vid}` | {titles.get(vid, "")[:60].replace('|', '/')} | {where} |')
 
     out += ['', '## Thống kê theo chương', '',
             '| Chương | Tiêu đề | Số từ | Tham chiếu | Video riêng biệt |', '|---|---|---|---|---|']

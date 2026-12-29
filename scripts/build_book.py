@@ -23,7 +23,7 @@ CALLOUT_KINDS = {"RULE": ("rule", "Quy tắc"), "WARNING": ("warning", "Góc ph�
                  "CASE": ("case", "Case study"), "SUMMARY": ("summary", "Tóm tắt"),
                  "NOTE": ("summary", "Ghi chú")}
 
-SRC_LINE = re.compile(r"\*\*Nguồn:\*\*.*$", re.MULTILINE)
+SRC_LINE = re.compile(r"^(?:>[ \t]*)?(?:-[ \t]*)?\*\*Nguồn:\*\*.*(?:\n|$)", re.MULTILINE)
 _REF = r"[A-Za-z0-9_\-]{6,15}\s*@\s*\d{1,2}:\d{2}(?::\d{2})?"
 # Khớp cả cụm nhiều nguồn: [id @ 02:25; id2 @ 08:25]
 SRC_INLINE = re.compile(r"\s*\[\s*" + _REF + r"(?:\s*[;,]\s*" + _REF + r")*\s*\]")
@@ -244,7 +244,7 @@ def convert_callouts(md_text: str) -> str:
             body.append(re.sub(r"^>\s?", "", lines[i]))
             i += 1
         title = heading or default_title
-        out.append(f'<div class="callout {css_class}">')
+        out.append(f'<div class="callout {css_class}" markdown="1">')
         out.append(f'<span class="callout-title">{html.escape(title)}</span>')
         out.append("")
         out.extend(body)
