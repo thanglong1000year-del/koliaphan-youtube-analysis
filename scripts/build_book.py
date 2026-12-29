@@ -271,6 +271,7 @@ def main():
     ap.add_argument("--pdf", action="store_true")
     ap.add_argument("--standalone", action="store_true",
                     help="HTML một file: gộp sẵn CSS và nhúng ảnh base64")
+    ap.add_argument("--title", default="Đọc thị trường qua lăng kính vĩ mô")
     args = ap.parse_args()
 
     book_dir = Path(args.book_dir)
@@ -296,7 +297,7 @@ def main():
 
     body = markdown.markdown(md_text, extensions=["tables", "attr_list", "md_in_html", "toc"])
     css_path = (book_dir / "styles" / "book.css").resolve()
-    title = "Đọc thị trường qua lăng kính vĩ mô"
+    title = args.title
 
     if args.standalone:
         body = embed_images(body, book_dir.resolve())
